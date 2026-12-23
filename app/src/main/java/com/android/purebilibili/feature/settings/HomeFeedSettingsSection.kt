@@ -1,0 +1,162 @@
+package com.android.purebilibili.feature.settings
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.android.purebilibili.core.store.SettingsManager
+import com.android.purebilibili.core.store.home.DynamicSettingsStore
+import com.android.purebilibili.feature.dynamic.defaultDynamicTabVisibleIds
+import com.android.purebilibili.feature.dynamic.resolveDynamicVisibleTabIdsAfterToggle
+import kotlinx.coroutines.launch
+import com.android.purebilibili.R
+import androidx.compose.ui.res.stringResource
+import com.android.purebilibili.core.ui.AppStatusPillBus
+
+@Composable
+internal fun HomeFeedSettingsSection() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val feedSources by remember(context) { SettingsManager.getFeedSources(context) }.collectAsStateWithLifecycle(
+        initialValue = remember(context) { SettingsManager.getFeedSourcesSync(context) }
+    )
+    val incrementalTimelineRefreshEnabled by remember(context) { SettingsManager.getIncrementalTimelineRefresh(context) }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val dynamicVisibleTabIds by remember(context) { SettingsManager.getDynamicTabVisibleTabs(context) }
+        .collectAsStateWithLifecycle(initialValue = defaultDynamicTabVisibleIds)
+    val dynamicTabOrder by remember(context) { SettingsManager.getDynamicTabOrder(context) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val dynamicImagePreviewTextVisible by remember(context) { SettingsManager.getDynamicImagePreviewTextVisible(context) }
+        .collectAsStateWithLifecycle(initialValue = true)
+    val dynamicCommentPreviewVisible by remember(context) { DynamicSettingsStore.observeCommentPreviewVisible(context) }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val dynamicDetailImageLayout by remember(context) { SettingsManager.getDynamicDetailImageLayout(context) }
+        .collectAsStateWithLifecycle(initialValue = remember(context) { SettingsManager.peekDynamicDetailImageLayout(context) })
+    val dynamicTopBarCollapseOnScroll by remember(context) {
+        SettingsManager.getDynamicTopBarCollapseOnScroll(context)
+    }.collectAsStateWithLifecycle(initialValue = false)
+    val dynamicFeedLayoutMode by remember(context) {
+        SettingsManager.getDynamicFeedLayoutMode(context)
+    }.collectAsStateWithLifecycle(initialValue = com.android.purebilibili.core.store.SettingsManager.DynamicFeedLayoutMode.WATERFALL)
+    
+    FeedApiSection(
+        feedSources = feedSources,
+        incrementalTimelineRefreshEnabled = incrementalTimelineRefreshEnabled,
+        dynamicImagePreviewTextVisible = dynamicImagePreviewTextVisible,
+        dynamicCommentPreviewVisible = dynamicCommentPreviewVisible,
+        dynamicDetailImageLayout = dynamicDetailImageLayout,
+        dynamicTopBarCollapseOnScroll = dynamicTopBarCollapseOnScroll,
+        dynamicFeedLayoutMode = dynamicFeedLayoutMode,
+        dynamicVisibleTabIds = dynamicVisibleTabIds,
+        dynamicTabOrder = dynamicTabOrder,
+        onFeedSourcesChange = { sources ->
+            scope.launch {
+                SettingsManager.setFeedSources(context, sources)
+                AppStatusPillBus.showOrToast(
+                    context,
+                    context.getString(
+                        com.android.purebilibili.R.string.settings_feed_api_changed,
+                        localizedFeedSourcesSummary(context, sources),
+                    ),
+                )
+            }
+        },
+        onIncrementalTimelineRefreshChange = { value -> scope.launch { SettingsManager.setIncrementalTimelineRefresh(context, value) } },
+        onDynamicImagePreviewTextVisibleChange = { value -> scope.launch { SettingsManager.setDynamicImagePreviewTextVisible(context, value) } },
+        onDynamicCommentPreviewVisibleChange = { value -> scope.launch { DynamicSettingsStore.setCommentPreviewVisible(context, value) } },
+        onDynamicDetailImageLayoutChange = { value -> scope.launch { SettingsManager.setDynamicDetailImageLayout(context, value) } },
+        onDynamicTopBarCollapseOnScrollChange = { value -> scope.launch { SettingsManager.setDynamicTopBarCollapseOnScroll(context, value) } },
+        onDynamicFeedLayoutModeChange = { value -> scope.launch { SettingsManager.setDynamicFeedLayoutMode(context, value) } },
+        onDynamicTabOrderChange = { value -> scope.launch { SettingsManager.setDynamicTabOrder(context, value) } },
+        onDynamicTabVisibilityChange = { tabId ->
+            scope.launch { SettingsManager.setDynamicTabVisibleTabs(context, resolveDynamicVisibleTabIdsAfterToggle(dynamicVisibleTabIds, tabId)) }
+        },
+    )
+}
+
+@Composable
+internal fun DynamicUpListVisibilityPreference() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val visible by remember(context) { DynamicSettingsStore.observeUpListVisible(context) }
+        .collectAsStateWithLifecycle(initialValue = true)
+    SettingsItemAnchor("home.dynamic_up_list_visible") {
+        com.android.purebilibili.core.ui.components.AppSwitchPreference(
+            title = settingItemTitle("home.dynamic_up_list_visible"),
+            subtitle = stringResource(R.string.w16b_dyn_up_strip_sub),
+            icon = rememberSettingsSemanticIcon(SettingsIconRole.DYNAMIC_UP_LIST),
+            checked = visible,
+            onCheckedChange = { value -> scope.launch { DynamicSettingsStore.setUpListVisible(context, value) } },
+        )
+    }
+}
+
+@Composable
+internal fun DynamicUpUpdateRedDotPreference() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val visible by remember(context) { DynamicSettingsStore.observeUpUpdateRedDotVisible(context) }
+        .collectAsStateWithLifecycle(initialValue = true)
+    SettingsItemAnchor("home.dynamic_up_update_red_dot_visible") {
+        com.android.purebilibili.core.ui.components.AppSwitchPreference(
+            title = settingItemTitle("home.dynamic_up_update_red_dot_visible"),
+            subtitle = stringResource(R.string.feed_dynamic_up_update_red_dot_summary),
+            icon = rememberSettingsSemanticIcon(SettingsIconRole.DYNAMIC_UP_UPDATE_RED_DOT),
+            checked = visible,
+            onCheckedChange = { value -> scope.launch { DynamicSettingsStore.setUpUpdateRedDotVisible(context, value) } },
+        )
+    }
+}
+
+@Composable
+internal fun DynamicUpListSortModePreference() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val upListVisible by remember(context) { DynamicSettingsStore.observeUpListVisible(context) }
+        .collectAsStateWithLifecycle(initialValue = true)
+    val sortMode by remember(context) { DynamicSettingsStore.observeUpListSortMode(context) }
+        .collectAsStateWithLifecycle(initialValue = com.android.purebilibili.core.store.home.DynamicUpListSortMode.UPDATES_FIRST)
+    SettingsItemAnchor("home.dynamic_up_list_sort_mode") {
+        SettingsSingleChoicePreference(
+            title = settingItemTitle("home.dynamic_up_list_sort_mode"),
+            subtitle = sortMode.summary,
+            icon = rememberSettingsSemanticIcon(SettingsIconRole.DYNAMIC_UP_LIST_SORT),
+            selectedValue = sortMode.value,
+            enabled = upListVisible,
+            options = com.android.purebilibili.core.store.home.DynamicUpListSortMode.entries.map {
+                com.android.purebilibili.core.ui.components.AppSegmentOption(it.value, it.label)
+            },
+            onSelectionChange = { value ->
+                val mode = com.android.purebilibili.core.store.home.DynamicUpListSortMode.fromValue(value)
+                scope.launch { DynamicSettingsStore.setUpListSortMode(context, mode) }
+            },
+        )
+    }
+}
+
+@Composable
+internal fun DynamicReturnAutoRefreshPreference() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val minutes by remember(context) { DynamicSettingsStore.observeReturnAutoRefreshMinutes(context) }
+        .collectAsStateWithLifecycle(initialValue = DynamicSettingsStore.DEFAULT_RETURN_AUTO_REFRESH_MINUTES)
+    SettingsItemAnchor("home.dynamic_return_auto_refresh_minutes") {
+        SettingsSingleChoicePreference(
+            title = settingItemTitle("home.dynamic_return_auto_refresh_minutes"),
+            subtitle = "离开动态页超过设定时长且有新动态时，返回动态页自动回顶并刷新；无更新或筛选单个 UP 主时保留浏览位置",
+            icon = rememberSettingsSemanticIcon(SettingsIconRole.DYNAMIC_RETURN_AUTO_REFRESH),
+            selectedValue = minutes,
+            options = DynamicSettingsStore.RETURN_AUTO_REFRESH_MINUTE_OPTIONS.map { option ->
+                com.android.purebilibili.core.ui.components.AppSegmentOption(
+                    value = option,
+                    label = DynamicSettingsStore.formatReturnAutoRefreshMinutesLabel(option),
+                )
+            },
+            onSelectionChange = { selected ->
+                scope.launch { DynamicSettingsStore.setReturnAutoRefreshMinutes(context, selected) }
+            },
+        )
+    }
+}
