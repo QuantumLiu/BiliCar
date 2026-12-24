@@ -377,6 +377,7 @@ fun BangumiPlayerScreen(
         }
     }
     val isFullscreen = playerPresentation.isFullscreen || isInPipMode
+    com.android.purebilibili.core.car.CarFullscreenVideo(exoPlayer, isFullscreen && !isInPipMode)
     var isPlayerScreenLocked by rememberSaveable(seasonId) { mutableStateOf(false) }
     val hideGlobalStatusBar = com.android.purebilibili.core.ui.LocalHideGlobalStatusBar.current
     val statusBarsInsetTop = WindowInsets.statusBars

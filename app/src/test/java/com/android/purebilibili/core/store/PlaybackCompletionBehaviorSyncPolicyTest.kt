@@ -32,7 +32,7 @@ class PlaybackCompletionBehaviorSyncPolicyTest {
     @Test
     fun syncDefaultsWhenNeitherSourceExists() {
         assertEquals(
-            PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC,
+            PlaybackCompletionBehavior.STOP_AFTER_CURRENT,
             resolvePlaybackCompletionBehaviorSyncSource(
                 memoryCacheValue = null,
                 sharedPreferencesValue = null,

@@ -53,17 +53,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PhotoCamera
 import com.android.purebilibili.core.ui.AppModalBottomSheet
 import com.android.purebilibili.core.ui.rememberAppPlayerChromeProfile
 import com.android.purebilibili.core.ui.rememberAppCodecIcon
-import com.android.purebilibili.core.ui.rememberAppDownloadIcon
 import com.android.purebilibili.core.ui.rememberAppFlipHorizontalIcon
 import com.android.purebilibili.core.ui.rememberAppFlipVerticalIcon
 import com.android.purebilibili.core.ui.rememberAppGestureTapIcon
 import com.android.purebilibili.core.ui.rememberAppSettingsIcon
-import com.android.purebilibili.core.ui.rememberAppMusicIcon
 import com.android.purebilibili.core.ui.rememberAppQualityIcon
 import com.android.purebilibili.core.ui.rememberAppSpeedIcon
 import com.android.purebilibili.core.ui.components.PlaybackSpeedPreferenceControl
@@ -471,8 +468,6 @@ internal fun VideoSettingsPanel(
         .getDanmakuHotBarEnabled(context)
         .collectAsStateWithLifecycle(initialValue = true
         )
-    val downloadIcon = rememberAppDownloadIcon()
-    val musicIcon = rememberAppMusicIcon()
     val flipHorizontalIcon = rememberAppFlipHorizontalIcon()
     val flipVerticalIcon = rememberAppFlipVerticalIcon()
     val qualityIcon = rememberAppQualityIcon()
@@ -1099,14 +1094,14 @@ internal fun VideoSettingsPanel(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(
-                            imageVector = downloadIcon,
+                            imageVector = Icons.Filled.PhotoCamera,
                             contentDescription = null,
                             tint = AppContentColors.secondaryText(),
                             modifier = Modifier.size(customSectionIconSize)
                         )
                         Spacer(modifier = Modifier.width(customSectionIconGap))
                         VideoSettingsPanelText(
-                            text = stringResource(R.string.w9v_resource_download),
+                            text = stringResource(R.string.car_video_tools),
                             role = VideoSettingsPanelTextRole.TITLE,
 
                             legacyFontWeight = FontWeight.Medium,
@@ -1123,12 +1118,6 @@ internal fun VideoSettingsPanel(
                             icon = Icons.Filled.PhotoCamera,
                             label = stringResource(R.string.w9v_video_screenshot),
                             onClick = { dismissWithAction(onCaptureScreenshot) },
-                            policy = actionPolicy
-                        )
-                        SettingsActionPill(
-                            icon = musicIcon,
-                            label = stringResource(R.string.w9v_download_audio),
-                            onClick = { dismissWithAction(onDownloadAudio) },
                             policy = actionPolicy
                         )
                         if (onOpenClipStudio != null) {

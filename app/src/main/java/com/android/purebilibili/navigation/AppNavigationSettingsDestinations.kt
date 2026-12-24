@@ -59,7 +59,14 @@ internal fun RenderAppSettingsNavigationDestination(
             )
         }
         BiliPaiNavEntryContentRole.SETTINGS -> {
-            SettingsTabletNavEntryShell(
+            if (com.android.purebilibili.core.car.LocalTk400SafeArea.current) {
+                com.android.purebilibili.core.car.CarSettings(
+                    back = onSystemBack,
+                    appearance = { onPushKey(BiliPaiNavKey.AppearanceSettings) },
+                    playback = { onPushKey(BiliPaiNavKey.PlaybackSettings) },
+                    licenses = { onPushKey(BiliPaiNavKey.OpenSourceLicenses) },
+                )
+            } else SettingsTabletNavEntryShell(
                 key = key,
                 onSystemBack = onSystemBack,
                 onPushKey = onPushKey,

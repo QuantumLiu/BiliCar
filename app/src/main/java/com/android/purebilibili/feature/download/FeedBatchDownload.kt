@@ -61,7 +61,7 @@ internal data class FeedDownloadVideo(val bvid: String, val title: String)
 internal data class FeedDownloadFailure(val title: String, val reason: String)
 
 internal fun VideoItem.supportsBatchVideoDownload(): Boolean =
-    bvid.startsWith("BV", ignoreCase = true) &&
+    DownloadManager.OFFLINE_ENABLED && bvid.startsWith("BV", ignoreCase = true) &&
         contentType != "bangumi" && contentType != "picture" && episodeId <= 0L
 
 internal data class FeedBatchDownloadInput(

@@ -229,7 +229,7 @@ internal fun VideoPlayerOutputStage(
         params.useTextureSurface,
         surfaceViewFullscreenKey,
     ) {
-        val viewportAspectRatio = resolvePlayerViewportAspectRatio(
+        val viewportAspectRatio = com.android.purebilibili.feature.video.screen.LocalCarAspect.current ?: resolvePlayerViewportAspectRatio(
             isFullscreen = params.isFullscreen,
             selectedAspectRatio = params.currentAspectRatio,
         )

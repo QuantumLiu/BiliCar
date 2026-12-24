@@ -336,16 +336,18 @@ fun DynamicTopBarWithTabs(
                         }
                         val useGlassPositionMenu = com.android.purebilibili.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled &&
                             com.android.purebilibili.core.ui.components.appGlassMenuAvailable()
-                        AppWindowActionMenu(
-                            groups = if (useGlassPositionMenu) listOf(positionActions) else listOf(
-                                listOf(AppWindowAction(label = stringResource(R.string.w11_follow_list_pos), children = positionActions)),
-                            ),
-                        ) {
-                            AppIcon(
-                                imageVector = Icons.Outlined.MoreHoriz,
-                                contentDescription = stringResource(R.string.w11_more_dyn_actions),
-                            )
-                        }
+            if (!com.android.purebilibili.core.car.LocalTk400SafeArea.current) {
+                            AppWindowActionMenu(
+                                groups = if (useGlassPositionMenu) listOf(positionActions) else listOf(
+                                    listOf(AppWindowAction(label = stringResource(R.string.w11_follow_list_pos), children = positionActions)),
+                                ),
+                            ) {
+                                AppIcon(
+                                    imageVector = Icons.Outlined.MoreHoriz,
+                                    contentDescription = stringResource(R.string.w11_more_dyn_actions),
+                                )
+                            }
+            }
                     }
             }
         }

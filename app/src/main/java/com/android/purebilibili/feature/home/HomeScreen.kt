@@ -85,6 +85,12 @@ import com.android.purebilibili.feature.home.components.resolveHomeTopLinkedBott
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
+import com.android.purebilibili.core.car.CAR_AUTHOR_LINE_SP
+import com.android.purebilibili.core.car.CAR_FEED_COLUMNS
+import com.android.purebilibili.core.car.CAR_TITLE_LINE_SP
+import com.android.purebilibili.core.car.carFeedTitleLines
+import com.android.purebilibili.core.store.HomeDurationStyle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -357,7 +363,17 @@ internal fun HomeScreen(
     val uiSkinState by rememberUiSkinState(context)
     val homeUiSkinDecoration = rememberHomeUiSkinDecoration(uiSkinState)
     val overlayMotionSpec = remember { resolveHomeOverlayMotionSpec() }
-    val homeSettings = com.android.purebilibili.feature.settings.rememberSettingsHomeConfiguration()
+    val car = com.android.purebilibili.core.car.LocalTk400SafeArea.current
+    val configuredHome = com.android.purebilibili.feature.settings.rememberSettingsHomeConfiguration()
+    val homeSettings = remember(car, configuredHome) {
+        if (!car) configuredHome else configuredHome.copy(
+            displayMode = 0, homeHeroCarouselEnabled = false, homeHeroCarouselAutoplayEnabled = false,
+            homeDurationStyle = if (configuredHome.homeDurationStyle == HomeDurationStyle.HIDDEN)
+                HomeDurationStyle.HIDDEN else HomeDurationStyle.OVERLAY_TEXT_ONLY,
+            isTopBarLiquidGlassEnabled = false, isBottomBarLiquidGlassEnabled = false,
+            isHeaderBlurEnabled = false, isBottomBarBlurEnabled = false,
+        )
+    }
     val useRegularHomeGrid = !homeSettings.showFullVideoCardContent
     val gridStates = remember(useRegularHomeGrid) { mutableMapOf<HomeCategory, HomeFeedGridState>() }
     HomeCategory.entries.forEach { category ->
@@ -422,8 +438,9 @@ internal fun HomeScreen(
             isPluginPersistedEnabled = isSubscriptionPluginPersistedEnabled,
         )
     }
-    val topTabEntries = remember(homeTopTabSettings, subscriptionFeedsEnabled, windowSizeClass.widthSizeClass) {
-        resolveHomeTopTabsForWindow(
+    val topTabEntries = remember(car, homeTopTabSettings, subscriptionFeedsEnabled, windowSizeClass.widthSizeClass) {
+        if (car) listOf(HomeTopTabEntry.Category(HomeCategory.RECOMMEND), HomeTopTabEntry.Category(HomeCategory.POPULAR))
+        else resolveHomeTopTabsForWindow(
             customOrderIds = homeTopTabSettings.orderIds,
             visibleIds = homeTopTabSettings.visibleIds,
             subscriptionsEnabled = subscriptionFeedsEnabled,
@@ -965,7 +982,7 @@ internal fun HomeScreen(
     )
     var isPinchPillVisible by remember { mutableStateOf(false) }
     var pinchPillDismissJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val effectiveGridColumns = resolveHomeFeedPaneColumns(
+    val effectiveGridColumns = if (car) CAR_FEED_COLUMNS else resolveHomeFeedPaneColumns(
         requestedColumns = gridColumnPreference.columns,
         paneWidthDp = availableFeedWidth?.value?.toInt(),
         displayMode = displayMode,
@@ -1051,7 +1068,9 @@ internal fun HomeScreen(
     //  [修复] 动态计算内容顶部边距，防止被头部遮挡
     // 首页在沉浸播放页下仍保留状态栏占位，返回时顶栏、列表和卡片落点不随可见性跳动；
     // 开启全局隐藏状态栏时仅避让挖孔安全区，避免顶部残留空白。
-    val statusBarHeight = if (hideGlobalStatusBar) {
+    val statusBarHeight = if (com.android.purebilibili.core.car.LocalTk400SafeArea.current) {
+        0.dp
+    } else if (hideGlobalStatusBar) {
         WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding()
     } else {
         WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
@@ -1192,12 +1211,12 @@ internal fun HomeScreen(
     val searchToTabsSpacingDp = topChromeMetrics.searchToTabsSpacingDp
     val tabRowHeightDp = topChromeMetrics.tabRowHeightDp
     val floatingDockLift = topChromeMetrics.floatingDockLift
-    val listTopPadding = topChromeMetrics.listTopPadding
+    val listTopPadding = if (car) carHomeHeaderHeight() + 6.dp else topChromeMetrics.listTopPadding
     val searchCollapseDistancePx = topChromeMetrics.searchCollapseDistancePx
     val headerCollapseMode = topChromeMetrics.headerCollapseMode
     val homeBarHideType = topChromeMetrics.homeBarHideType
-    val collapseSearchOnScroll = topChromeMetrics.collapseSearchOnScroll
-    val collapseTabsOnScroll = topChromeMetrics.collapseTabsOnScroll
+    val collapseSearchOnScroll = !car && topChromeMetrics.collapseSearchOnScroll
+    val collapseTabsOnScroll = !car && topChromeMetrics.collapseTabsOnScroll
     val isAnyHeaderCollapseEnabled = topChromeMetrics.isAnyHeaderCollapseEnabled
     val headerAutoCollapseDistancePx = topChromeMetrics.headerAutoCollapseDistancePx
     val embeddedPageTopPadding = topChromeMetrics.embeddedPageTopPadding
@@ -1526,7 +1545,15 @@ internal fun HomeScreen(
                                     if (isSingleColumnMode) 280 else homeSettings.homeFeedCardWidthPreset.minCardWidthDp ?: 180,
                                 )
                             } else requestedGridColumns
-                            val homeFeedCardLayout = resolveHomeFeedCardLayout(
+                            val homeFeedCardLayout = if (car) {
+                                val lines = carFeedTitleLines(
+                                    widthDp = maxWidth.value,
+                                    heightBelowHeaderDp = (maxHeight - listTopPadding).value,
+                                    titleLineDp = with(density) { CAR_TITLE_LINE_SP.sp.toDp().value },
+                                    authorLineDp = with(density) { CAR_AUTHOR_LINE_SP.sp.toDp().value },
+                                )
+                                carHomeFeedCardLayout(lines)
+                            } else resolveHomeFeedCardLayout(
                                 style = homeFeedCardStyle,
                                 gridColumns = effectiveGridColumns,
                                 widthSizeClass = windowSizeClass.widthSizeClass,
@@ -1859,7 +1886,9 @@ internal fun HomeScreen(
                             isRefreshing = isRefreshing && currentCategory == category,
                             onRefresh = refreshPage,
                             state = pullRefreshState,
-                            indicatorTopInset = embeddedPageTopPadding,
+                            indicatorTopInset = if (car) rememberUpdatedState(
+                                carHomeHeaderHeight() + if (category == HomeCategory.POPULAR) CarPopularHeight else 0.dp
+                            ) else embeddedPageTopPadding,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .nestedScroll(pullRecoveryNestedScroll),
@@ -2212,6 +2241,7 @@ internal fun HomeScreen(
                 (homeHeaderVisibilityState.currentState || homeHeaderVisibilityState.targetState)
         }
         HomeChromeOverlayHost(
+            navigate = handleNavItemClick,
             viewModel = viewModel,
             user = user,
             isTopLevelActive = isTopLevelActive,
@@ -2984,6 +3014,7 @@ private fun rememberHomeInitialSkeletonContent(
                     isDataSaverActive = isDataSaverActive,
                     coverAspectRatio = homeFeedCoverAspectRatio,
                     compactMetadata = homeFeedCardLayout.compactMetadata,
+                    carFeed = homeFeedCardLayout.carFeed,
                     compactStatsOnCover = homeSettings.compactVideoStatsOnCover || homeFeedCardLayout.compactStatsOnCover,
                     titleMinLines = if (useRegularHomeGrid) homeFeedCardLayout.titleMaxLines else homeFeedCardLayout.titleMinLines,
                     showPublishTime = homeSettings.showHomePublishTime,
@@ -3003,6 +3034,7 @@ private fun rememberHomeInitialSkeletonContent(
 
 @Composable
 private fun BoxScope.HomeChromeOverlayHost(
+    navigate: (BottomNavItem) -> Unit,
     viewModel: HomeViewModel,
     user: UserState,
     isTopLevelActive: Boolean,
@@ -3118,7 +3150,22 @@ private fun BoxScope.HomeChromeOverlayHost(
                 } else {
                     com.android.purebilibili.navigation3.BiliPaiNavKey.Search()
                 }
-                HomeHeader(
+                if (com.android.purebilibili.core.car.LocalTk400SafeArea.current) {
+                    androidx.compose.foundation.layout.Column {
+                        CarHomeHeader(
+                            displayedTabIndex, selectHomeTopTab, requestHomeScrollToTop, navigate,
+                            search = { onHeaderNavigate(searchTarget, HomeHeaderControl.SEARCH) { false } },
+                            profile = {
+                                if (user.isLogin) navigate(BottomNavItem.PROFILE)
+                                else onHeaderNavigate(com.android.purebilibili.navigation3.BiliPaiNavKey.Login, HomeHeaderControl.AVATAR) { false }
+                            },
+                        )
+                        if (displayedTabIndex == 1) {
+                            val selected by viewModel.popularSubCategory.collectAsStateWithLifecycle()
+                            CarPopularBar(selected) { viewModel.switchPopularSubCategory(it) }
+                        }
+                    }
+                } else HomeHeader(
                     headerOffsetProvider = headerOffsetProvider,
                     isHeaderCollapseEnabled = collapseSearchOnScroll,
                     isTopTabsAutoCollapseEnabled = collapseTabsOnScroll,
@@ -3252,7 +3299,8 @@ private fun HomePopularPagerContent(
     ) -> Unit,
 ) {
     val density = LocalDensity.current
-    val isLiquidGlassEnabled = com.android.purebilibili.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
+    val car = com.android.purebilibili.core.car.LocalTk400SafeArea.current
+    val isLiquidGlassEnabled = !car && com.android.purebilibili.core.ui.LocalAppThemeConfig.current.liquidGlassEnabled
     val homeChromeRecordingAllowed = LocalChromeBackdropRecordingAllowed.current
     val hasHomeWallpaperBackdrop = LocalHomeWallpaperBackdrop.current != null
     val subCategories = PopularSubCategory.entries
@@ -3332,9 +3380,10 @@ private fun HomePopularPagerContent(
                     onLoadMoreCallback,
                     subCategory == popularSubCategory && popularPager.settledPage == subPage &&
                         !popularPager.isScrollInProgress,
-                    popularSubBarExtraTopPadding,
+                    if (car) CarPopularHeight else popularSubBarExtraTopPadding,
                 )
             }
+            if (car) return@Box
             val categoryMotion = if (popularSubCategory == PopularSubCategory.WEEKLY) {
                 rememberSystemWindowControlNeighborModifier()
             } else Modifier

@@ -94,6 +94,7 @@ import com.android.purebilibili.feature.home.HomeHeaderReturn
 import com.android.purebilibili.navigation3.isPlaybackWindowKey
 import com.android.purebilibili.feature.home.HomeViewModel
 import com.android.purebilibili.core.util.applyPlayerRequestedOrientation
+import com.android.purebilibili.core.car.CarBrowsePane
 import com.android.purebilibili.core.util.WindowHeightSizeClass
 import com.android.purebilibili.core.ui.foldable.FoldableHingePaneSide
 import com.android.purebilibili.core.ui.foldable.foldableHingePaneParallax
@@ -1046,7 +1047,8 @@ fun AppNavigation(
         var companionSourceKey by companionState.companionSourceKeyState
         var companionImmersivePlayback by companionState.companionImmersivePlaybackState
         // 导航回调可能早于偏好加载完成就被保留，点击时与分栏关闭逻辑读取同一份状态。
-        val videoCompanionEnabled by companionState.videoCompanionEnabledState
+        val carWindow = com.android.purebilibili.core.car.LocalTk400SafeArea.current
+        val videoCompanionEnabled = !carWindow && companionState.videoCompanionEnabledState.value
         val companionContentWidth = companionState.companionContentWidth
         val companionPaneState = companionState.companionPaneState
         val companionSessionVisible = companionState.companionSessionVisible
@@ -2544,7 +2546,15 @@ fun AppNavigation(
             retainedTabRoute = currentBottomNavItem.route,
         )
         val isSettingsScreen = activeBottomTabRoute == ScreenRoutes.Settings.route
-        val shouldHideBottomBarOnTablet = isTabletLayout && isSettingsScreen
+        // These TK400 pages already have in-page navigation. A second dock
+        // would either cover the shortcuts or reduce the available pane width.
+        fun usesCarNavigation(route: String?) = carWindow && (
+            route == ScreenRoutes.Home.route || route == ScreenRoutes.Settings.route ||
+                route == BottomNavItem.PROFILE.route || route == BottomNavItem.DYNAMIC.route ||
+                route == BottomNavItem.FAVORITE.route
+            )
+        val shouldHideBottomBarOnTablet = (isTabletLayout && isSettingsScreen) ||
+            usesCarNavigation(bottomBarMountRoute)
 
         // [UX] 底栏仅在“用户配置为可见的一级入口”显示；Story 始终沉浸式隐藏。
         val isBottomBarDestination = shouldShowBottomBarForNavigation(
@@ -3058,20 +3068,6 @@ fun AppNavigation(
             scrollOffsetState = scrollOffsetState,
             homeFeedScrollInProgressState = homeFeedScrollInProgressState,
         ) {
-            com.android.purebilibili.feature.settings.highlights.UpdateHighlightsHost(
-                onAnnualReport = { report -> navigateToSystemCardWindowOrPush(report) },
-                allowAutomatic = !entryDialogsBlocked &&
-                    com.android.purebilibili.feature.settings.highlights.isHomeRouteForAutomaticHighlights(
-                        isMainHostTop = currentNavigation3Key == BiliPaiNavKey.MainHost,
-                        isHomeBottomTab = currentBottomNavItem == BottomNavItem.HOME,
-                        currentRoute = currentRoute,
-                        homeRoute = ScreenRoutes.Home.route,
-                    ) &&
-                    !foregroundSettling && !deferGlobalWallpaperPalette && !mainBottomPagerState.isNavigating &&
-                    !isInPipMode && miniPlayerManager?.isPlaying != true &&
-                    miniPlayerManager?.isMiniMode != true &&
-                    !hasPendingExternalNavigation,
-            )
             fun markNavigation3VideoReturnBeforeBackAction(targetKey: BiliPaiNavKey?) {
                 val fromRoute = navigation3BackStack.lastOrNull()?.toLegacyRoute()
                 val targetRoute = targetKey?.toLegacyRoute()
@@ -3417,12 +3413,41 @@ fun AppNavigation(
                     }
                 }
 
+                @Composable
+                fun CarFeedDestination(item: BottomNavItem, content: @Composable () -> Unit) {
+                    if (!carWindow) {
+                        content()
+                        return
+                    }
+                    CarBrowsePane {
+                        androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+                            com.android.purebilibili.feature.home.CarHomeHeader(
+                                index = if (item == BottomNavItem.DYNAMIC) 2 else 3,
+                                select = { index ->
+                                    homeViewModel.switchCategory(if (index == 0) HomeCategory.RECOMMEND else HomeCategory.POPULAR)
+                                    pushNavigation3Target(BiliPaiNavKey.Home)
+                                },
+                                refresh = {},
+                                navigate = { target ->
+                                    if (target != item) pushNavigation3Target(bottomPagerNavKeyForItem(target))
+                                },
+                                search = { pushNavigation3Target(BiliPaiNavKey.Search()) },
+                                profile = {
+                                    pushNavigation3Target(if (homeViewModel.user.value.isLogin) BiliPaiNavKey.Profile else BiliPaiNavKey.Login)
+                                },
+                            )
+                            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { content() }
+                        }
+                    }
+                }
+
                 fun mainHostBottomBarRoute(): String {
                     return currentBottomNavItem.route
                 }
 
                 fun shouldShowMainHostBottomBar(): Boolean {
                     val route = mainHostBottomBarRoute()
+                    if (usesCarNavigation(route)) return false
                     return shouldShowBottomBarForNavigation(
                         activeRoute = route,
                         visibleBottomBarRoutes = visibleBottomBarRoutes,
@@ -5830,8 +5855,9 @@ fun AppNavigation(
                                 }
                             }
                         }
-                        BiliPaiNavEntryContentRole.HOME ->
+                        BiliPaiNavEntryContentRole.HOME -> CarBrowsePane {
                             RenderHomeEntryContent(key, isBottomPagerPageActive, isBottomPagerPageVisibleDuringNavigation)
+                        }
                         BiliPaiNavEntryContentRole.LISTEN_VIDEO ->
                             RenderListenVideoEntryContent(key)
                         BiliPaiNavEntryContentRole.PERSONAL_RECAP,
@@ -5876,15 +5902,18 @@ fun AppNavigation(
                         BiliPaiNavEntryContentRole.HISTORY ->
                             RenderHistoryEntryContent(key, isBottomPagerPageActive, isBottomPagerHosted)
                         BiliPaiNavEntryContentRole.DYNAMIC ->
-                            RenderDynamicEntryContent(key, isBottomPagerPageActive, isBottomPagerHosted)
+                            CarFeedDestination(BottomNavItem.DYNAMIC) {
+                                RenderDynamicEntryContent(key, isBottomPagerPageActive, isBottomPagerHosted)
+                            }
                         BiliPaiNavEntryContentRole.SEARCH ->
                             RenderSearchEntryContent(key)
                         BiliPaiNavEntryContentRole.SEARCH_TRENDING ->
                             RenderSearchTrendingEntryContent(key)
                         BiliPaiNavEntryContentRole.TOPIC_DETAIL ->
                             RenderTopicDetailEntryContent(key)
-                        BiliPaiNavEntryContentRole.PROFILE ->
+                        BiliPaiNavEntryContentRole.PROFILE -> CarBrowsePane {
                             RenderProfileEntryContent(key, isBottomPagerPageActive, isBottomPagerHosted)
+                        }
                         BiliPaiNavEntryContentRole.VIDEO_DETAIL ->
                             RenderVideoDetailEntryContent(key)
                         BiliPaiNavEntryContentRole.ONBOARDING,
@@ -5941,7 +5970,9 @@ fun AppNavigation(
                         BiliPaiNavEntryContentRole.INBOX ->
                             RenderInboxEntryContent(key)
                         BiliPaiNavEntryContentRole.FAVORITE ->
-                            RenderFavoriteEntryContent(key, isBottomPagerPageActive, isBottomPagerHosted)
+                            CarFeedDestination(BottomNavItem.FAVORITE) {
+                                RenderFavoriteEntryContent(key, isBottomPagerPageActive, isBottomPagerHosted)
+                            }
                         BiliPaiNavEntryContentRole.SUBSCRIPTIONS ->
                             com.android.purebilibili.feature.home.subscription.SubscriptionBottomTabScreen(
                                 pageActive = isBottomPagerPageActive,

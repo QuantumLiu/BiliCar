@@ -155,8 +155,6 @@ internal data class SettingsRootCategoryActions(
     val onVerificationClick: () -> Unit,
     val onBuildSourceClick: () -> Unit,
     val onBuildFingerprintClick: () -> Unit,
-    val onCheckUpdateClick: () -> Unit,
-    val onViewReleaseNotesClick: () -> Unit,
     val onVersionClick: () -> Unit,
     val onReplayOnboardingClick: () -> Unit,
     val onTipsClick: () -> Unit,
@@ -171,8 +169,6 @@ internal data class SettingsRootCategoryActions(
     val onAnalyticsChange: (Boolean) -> Unit,
     val onEnhancedDiagnosticLoggingChange: (Boolean) -> Unit,
     val onEasterEggChange: (Boolean) -> Unit,
-    val onAutoCheckUpdateChange: (Boolean) -> Unit,
-    val onAppUpdateChannelChange: (com.android.purebilibili.core.store.SettingsManager.AppUpdateChannel) -> Unit,
     val onFeedSourcesChange: (List<com.android.purebilibili.core.store.SettingsManager.FeedSource>) -> Unit,
     val onIncrementalTimelineRefreshChange: (Boolean) -> Unit,
     val onDynamicImagePreviewTextVisibleChange: (Boolean) -> Unit,
@@ -200,10 +196,6 @@ internal data class SettingsRootCategoryState(
     val versionName: String,
     val appIcon: String,
     val easterEggEnabled: Boolean,
-    val updateStatusText: String,
-    val isCheckingUpdate: Boolean,
-    val autoCheckUpdateEnabled: Boolean,
-    val appUpdateChannel: com.android.purebilibili.core.store.SettingsManager.AppUpdateChannel,
     val verificationLabel: String,
     val verificationSubtitle: String,
     val buildSourceValue: String,
@@ -930,17 +922,9 @@ private fun SettingsAboutCategoryContent(
             onVerificationClick = actions.onVerificationClick,
             onBuildSourceClick = actions.onBuildSourceClick,
             onBuildFingerprintClick = actions.onBuildFingerprintClick,
-            onCheckUpdateClick = actions.onCheckUpdateClick,
-            onViewReleaseNotesClick = actions.onViewReleaseNotesClick,
-            autoCheckUpdateEnabled = state.autoCheckUpdateEnabled,
-            onAutoCheckUpdateChange = actions.onAutoCheckUpdateChange,
-            appUpdateChannel = state.appUpdateChannel,
-            onAppUpdateChannelChange = actions.onAppUpdateChannelChange,
             onVersionClick = actions.onVersionClick,
             onReplayOnboardingClick = actions.onReplayOnboardingClick,
             onEasterEggChange = actions.onEasterEggChange,
-            updateStatusText = state.updateStatusText,
-            isCheckingUpdate = state.isCheckingUpdate,
             verificationLabel = state.verificationLabel,
             verificationSubtitle = state.verificationSubtitle,
             buildSourceValue = state.buildSourceValue,
@@ -1921,7 +1905,6 @@ fun DataStorageSection(
 ) {
     val settingsShareVisual = rememberSettingsEntryVisual(SettingsSearchTarget.SETTINGS_SHARE)
     val webDavVisual = rememberSettingsEntryVisual(SettingsSearchTarget.WEBDAV_BACKUP)
-    val downloadPathVisual = rememberSettingsEntryVisual(SettingsSearchTarget.DOWNLOAD_PATH)
     val imageSavePathVisual = rememberSettingsEntryVisual(SettingsSearchTarget.IMAGE_SAVE_PATH)
     val clearCacheVisual = rememberSettingsEntryVisual(SettingsSearchTarget.CLEAR_CACHE)
     val autoClearCacheIcon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_CLEAR_CACHE)
@@ -1965,16 +1948,6 @@ fun DataStorageSection(
                 iconTint = siblingTints[1]
             )
         }
-        SettingsAdaptiveDivider()
-        SettingClickableItem(
-            icon = downloadPathVisual.icon,
-            iconPainter = downloadPathVisual.iconResId?.let { painterResource(id = it) },
-            title = settingsDestinationCopy(SettingsSearchTarget.DOWNLOAD_PATH).title,
-            value = stringResource(if (customDownloadPath != null) R.string.common_custom else R.string.common_default),
-            onClick = onDownloadPathClick,
-            iconTint = siblingTints[2],
-            showChevron = showExplicitActionChevron
-        )
         SettingsAdaptiveDivider()
         SettingClickableItem(
             icon = imageSavePathVisual.icon,
@@ -2307,17 +2280,9 @@ fun AboutSection(
     onVerificationClick: () -> Unit,
     onBuildSourceClick: () -> Unit,
     onBuildFingerprintClick: () -> Unit,
-    onCheckUpdateClick: () -> Unit,
-    onViewReleaseNotesClick: () -> Unit,
-    autoCheckUpdateEnabled: Boolean,
-    onAutoCheckUpdateChange: (Boolean) -> Unit,
-    appUpdateChannel: SettingsManager.AppUpdateChannel,
-    onAppUpdateChannelChange: (SettingsManager.AppUpdateChannel) -> Unit,
     onVersionClick: () -> Unit,
     onReplayOnboardingClick: () -> Unit,
     onEasterEggChange: (Boolean) -> Unit,
-    updateStatusText: String = stringResource(R.string.settings_update_tap_to_check),
-    isCheckingUpdate: Boolean = false,
     verificationLabel: String = stringResource(R.string.about_verification_unverified),
     verificationSubtitle: String = stringResource(R.string.about_verification_no_official_info),
     buildSourceValue: String = stringResource(R.string.settings_build_source_local),
@@ -2351,10 +2316,7 @@ fun AboutSection(
     val updateSiblingTints = rememberSettingsSiblingIconTints(8, paletteOffset = 3)
     val licensesVisual = rememberSettingsEntryVisual(SettingsSearchTarget.OPEN_SOURCE_LICENSES)
     val openSourceHomeVisual = rememberSettingsEntryVisual(SettingsSearchTarget.OPEN_SOURCE_HOME)
-    val checkUpdateVisual = rememberSettingsEntryVisual(SettingsSearchTarget.CHECK_UPDATE)
-    val releaseNotesVisual = rememberSettingsEntryVisual(SettingsSearchTarget.VIEW_RELEASE_NOTES)
     val replayOnboardingVisual = rememberSettingsEntryVisual(SettingsSearchTarget.REPLAY_ONBOARDING)
-    val notificationIcon = rememberSettingsSemanticIcon(SettingsIconRole.AUTO_CHECK_UPDATE)
     val sparklesIcon = rememberSettingsSemanticIcon(SettingsIconRole.EASTER_EGG)
     val verificationIcon = rememberSettingsSemanticIcon(SettingsIconRole.BUILD_VERIFICATION)
     val buildSourceIcon = rememberSettingsSemanticIcon(SettingsIconRole.BUILD_SOURCE)
@@ -2529,53 +2491,6 @@ fun AboutSection(
             value = "v$versionName",
             onClick = { showUpdateHighlights = true },
             iconTint = AppContentColors.accent(),
-        )
-        SettingsAdaptiveDivider()
-        SettingClickableItem(
-            icon = checkUpdateVisual.icon,
-            iconPainter = checkUpdateVisual.iconResId?.let { painterResource(id = it) },
-            title = settingsDestinationCopy(SettingsSearchTarget.CHECK_UPDATE).title,
-            value = if (isCheckingUpdate) {
-                stringResource(R.string.settings_update_checking)
-            } else {
-                updateStatusText
-            },
-            onClick = onCheckUpdateClick,
-            iconTint = updateSiblingTints[1]
-        )
-        SettingsAdaptiveDivider()
-        SettingClickableItem(
-            icon = releaseNotesVisual.icon,
-            iconPainter = releaseNotesVisual.iconResId?.let { painterResource(id = it) },
-            title = settingsDestinationCopy(SettingsSearchTarget.VIEW_RELEASE_NOTES).title,
-            onClick = onViewReleaseNotesClick,
-            iconTint = updateSiblingTints[2]
-        )
-        SettingsAdaptiveDivider()
-        SettingsItemAnchor("help.auto_check_update_enabled") {
-            SettingSwitchItem(
-                icon = notificationIcon,
-                title = settingItemTitle("help.auto_check_update_enabled"),
-                subtitle = resolveAutoCheckUpdateSubtitle(autoCheckEnabled = autoCheckUpdateEnabled),
-                checked = autoCheckUpdateEnabled,
-                onCheckedChange = onAutoCheckUpdateChange,
-                iconTint = updateSiblingTints[3]
-            )
-        }
-        SettingsAdaptiveDivider()
-        SettingsSingleChoicePreference(
-            title = stringResource(R.string.about_update_channel_title),
-            subtitle = appUpdateChannel.description,
-            options = SettingsManager.AppUpdateChannel.entries.map { channel ->
-                com.android.purebilibili.core.ui.components.AppSegmentOption(
-                    value = channel,
-                    label = channel.label
-                )
-            },
-            selectedValue = appUpdateChannel,
-            icon = rememberSettingsSemanticIcon(SettingsIconRole.UPDATE_CHANNEL),
-            iconTint = updateSiblingTints[4],
-            onSelectionChange = onAppUpdateChannelChange
         )
         SettingsAdaptiveDivider()
         AppUpdateMirrorPreferences(

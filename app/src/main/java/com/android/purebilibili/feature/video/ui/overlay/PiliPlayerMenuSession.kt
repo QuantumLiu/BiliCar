@@ -401,7 +401,7 @@ fun rememberPiliPlayerMenuSession(
         },
         onWatchLater = actions.onWatchLater,
         onShowNotes = actions.onShowNotes,
-        onDownloadVideo = actions.onDownloadVideo,
+        onDownloadVideo = null,
         sleepTimerMinutes = timerMinutes,
         onSleepTimerChange = { minutes ->
             if (player != null) {

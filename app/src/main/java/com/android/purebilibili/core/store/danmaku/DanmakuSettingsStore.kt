@@ -503,7 +503,7 @@ object DanmakuSettingsStore {
             scopeKey = keyDanmakuEnabled(scope),
             legacyPortraitKey = keyDanmakuLegacyPortraitEnabled(),
             legacyKey = KEY_DANMAKU_ENABLED,
-            defaultValue = true,
+            defaultValue = false,
         )
 
     suspend fun setDanmakuEnabled(

@@ -29,7 +29,6 @@ internal enum class ProfileDashboardShortcut {
 }
 
 internal fun defaultProfileDashboardShortcuts(): List<ProfileDashboardShortcut> = listOf(
-    ProfileDashboardShortcut.DOWNLOAD,
     ProfileDashboardShortcut.HISTORY,
     ProfileDashboardShortcut.SUBSCRIPTION,
     ProfileDashboardShortcut.WATCH_LATER,

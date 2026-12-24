@@ -606,7 +606,8 @@ fun BottomControlBar(
                                 modifier = Modifier.testTag("player_theater_toggle"),
                             )
                         }
-                        if (shouldShowBottomFullscreenToggle(
+                        if (com.android.purebilibili.feature.video.screen.LocalCarAspect.current == null &&
+                            shouldShowBottomFullscreenToggle(
                                 isFullscreen = isFullscreen,
                                 viewportIsLandscape = viewportIsLandscape,
                                 portraitFullscreenChrome = portraitFullscreenChrome,

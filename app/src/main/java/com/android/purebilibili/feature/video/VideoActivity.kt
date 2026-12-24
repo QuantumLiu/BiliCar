@@ -310,6 +310,7 @@ open class VideoActivity : FragmentActivity() {
         bindPerformanceCapture(kind = "detail", initialRoute = request.toInitialRoute())
 
         setContent {
+            com.android.purebilibili.core.car.CarViewportHost(isInPipMode) {
             val themeSettings by remember(this@VideoActivity) {
                 SettingsManager.getAppThemeSettings(this@VideoActivity)
             }.collectAsStateWithLifecycle(initialValue = SettingsManager.getInitialAppThemeSettings(this@VideoActivity))
@@ -383,11 +384,7 @@ open class VideoActivity : FragmentActivity() {
                     foldPosture = appWindowAdaptiveInfo.posture.toAdaptiveFoldPosture(),
                 )
             }
-            val hideGlobalStatusBar by remember(this@VideoActivity) {
-                SettingsManager.getHideGlobalStatusBar(this@VideoActivity)
-            }.collectAsStateWithLifecycle(initialValue = remember(this@VideoActivity) {
-                SettingsManager.getHideGlobalStatusBarSync(this@VideoActivity)
-            })
+            val hideGlobalStatusBar = com.android.purebilibili.core.ui.LocalHideGlobalStatusBar.current
             val appOrientationPolicy by remember(this@VideoActivity) {
                 SettingsManager.getAppOrientationPolicy(this@VideoActivity)
             }.collectAsStateWithLifecycle(initialValue = remember(this@VideoActivity) {
@@ -496,7 +493,6 @@ open class VideoActivity : FragmentActivity() {
                     com.android.purebilibili.feature.settings.LocalSettingsThemeConfiguration provides themeSettings,
                     com.android.purebilibili.core.ui.LocalAppPhosphorDrawableResolver provides
                         com.android.purebilibili.core.ui.resolveGlobalPhosphorDrawableResolver(themeSettings.settingsIconGlyphs),
-                    com.android.purebilibili.core.ui.LocalHideGlobalStatusBar provides hideGlobalStatusBar,
                     com.android.purebilibili.core.util.LocalAppOrientationPolicy provides appOrientationPolicy,
                     com.android.purebilibili.feature.video.viewmodel.LocalReplyPreviewReactions provides replyPreviewReactions,
                     com.android.purebilibili.feature.video.viewmodel.LocalReplyTranslation provides replyTranslations,
@@ -610,6 +606,7 @@ open class VideoActivity : FragmentActivity() {
                 }
                 }
                 }
+            }
             }
             }
             }

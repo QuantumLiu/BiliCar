@@ -1781,7 +1781,7 @@ internal fun resolveDanmakuSettingsScope(isLandscape: Boolean): DanmakuSettingsS
 
 data class DanmakuSettings(
     val tapInteractionEnabled: Boolean = true,
-    val enabled: Boolean = true,
+    val enabled: Boolean = false,
     val opacity: Float = DANMAKU_DEFAULT_OPACITY,
     val fontScale: Float = com.android.purebilibili.feature.video.danmaku.DANMAKU_DEFAULT_FONT_SCALE,
     val speed: Float = com.android.purebilibili.feature.video.danmaku.DANMAKU_DEFAULT_SPEED,

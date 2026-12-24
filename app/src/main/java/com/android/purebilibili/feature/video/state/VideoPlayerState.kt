@@ -89,8 +89,8 @@ private const val THEME_COLOR = 0xFFFB7299.toInt()
 
 internal const val AUDIO_ONLY_PLAYER_TARGET_BUFFER_BYTES = 4 * 1024 * 1024
 internal const val LOW_RAM_PLAYER_TARGET_BUFFER_BYTES = 16 * 1024 * 1024
-internal const val NORMAL_PLAYER_TARGET_BUFFER_BYTES = 28 * 1024 * 1024
-internal const val RESILIENT_PLAYER_TARGET_BUFFER_BYTES = 40 * 1024 * 1024
+internal const val NORMAL_PLAYER_TARGET_BUFFER_BYTES = 20 * 1024 * 1024
+internal const val RESILIENT_PLAYER_TARGET_BUFFER_BYTES = 28 * 1024 * 1024
 
 internal data class PlayerBufferPolicy(
     val minBufferMs: Int,

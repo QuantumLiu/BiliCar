@@ -1,20 +1,17 @@
-<div align="center">
+<img src="docs/images/bilicar.svg" width="76" alt="BiliCar" />
 
-<img src="docs/images/233娘.jpeg" height="96" alt="BiliPai" />
+# BiliCar
 
-# BiliPai
+An unofficial Bilibili client for widescreen Android head units, based on [BiliPai](https://github.com/jay3-yy/BiliPai). The primary target is the 2880 × 1080 Coffee OS 2 display in the Tank 400. Use video features only while parked.
 
-**A native, clean and extensible BiliBili client for Android**
+The 16:9 browsing pane can sit on either side of the display. The app uses horizontal navigation and offers three interface scales. Build the arm64 debug APK with `./gradlew :app:assembleDebug`.
 
-[简体中文](README.md) · [English](README_EN.md)
+[中文说明](README.md) · [Vehicle checks](docs/TK400-VALIDATION.md) · [V0.8 design preview](output/pdf/TK400-UI-v08.html)
 
-<img src="https://img.shields.io/badge/Source-0.15.1%20%28693%29-007AFF?style=flat-square" alt="Source 0.15.1 (693)" />
-<img src="https://img.shields.io/badge/Android-8.0%2B-34C759?style=flat-square" alt="Android 8.0+" />
-<img src="https://img.shields.io/badge/License-GPLv3-FF3B30?style=flat-square" alt="GPLv3" />
+The original GPLv3 license applies. The following documentation, downloads and support channels refer to upstream BiliPai.
 
-[Download](#download) · [Wiki](https://github.com/jay3-yy/BiliPai/wiki) · [Telegram channel](https://t.me/bilipai666) · [Telegram group](https://t.me/bilipai888/1)
-
-</div>
+<details>
+<summary>Upstream BiliPai documentation</summary>
 
 Built with Kotlin and Jetpack Compose, BiliPai supports videos, bangumi, live streams, feeds, messages and offline downloads, adapting to phones, tablets and foldables.
 
@@ -137,3 +134,5 @@ This is an unofficial client and is not affiliated with BiliBili. Content belong
 <sub>Source version 0.15.1 (693) · Updated 2026-12-23 · Made by [YangY](https://x.com/YangY_0x00)</sub>
 
 </div>
+
+</details>

@@ -106,6 +106,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import com.android.purebilibili.core.car.LocalTk400SafeArea
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -181,7 +182,6 @@ import com.android.purebilibili.core.ui.LocalBottomBarContentPadding
 import com.android.purebilibili.core.ui.rememberAppBackIcon
 import com.android.purebilibili.core.ui.rememberAppBookmarkIcon
 import com.android.purebilibili.core.ui.rememberAppChevronDownIcon
-import com.android.purebilibili.core.ui.rememberAppDownloadIcon
 import com.android.purebilibili.core.ui.rememberAppFolderIcon
 import com.android.purebilibili.core.ui.rememberAppHistoryIcon
 import com.android.purebilibili.core.ui.rememberAppInboxIcon
@@ -896,14 +896,6 @@ private fun ProfileScreenContent(
                             AppText(stringResource(R.string.common_retry))
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // 离线缓存入口
-                        AppOutlinedButton(onClick = onDownloadClick) {
-                            AppIcon(rememberAppDownloadIcon(), contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            AppText(stringResource(R.string.profile_view_offline_cache))
-                        }
                     }
                 }
             }
@@ -926,6 +918,7 @@ private fun ProfileScreenContent(
                 val tabletBannerRevealDp = resolveProfileTabletWallpaperRevealHeightDp(
                     useSplitLayout = windowSizeClass.shouldUseSplitLayout,
                     hasWallpaper = hasTabletBanner,
+                    car = LocalTk400SafeArea.current,
                 )
                 var tabletFeedTabsHeightPx by remember { mutableIntStateOf(0) }
                 val tabletFeedScrollPxState = remember(
@@ -1741,7 +1734,8 @@ private fun ProfileSpaceContent(
     val hasWallpaper = user.topPhoto.isNotEmpty()
     val tabletWallpaperRevealHeight = resolveProfileTabletWallpaperRevealHeightDp(
         useSplitLayout = isTablet,
-        hasWallpaper = hasWallpaper
+        hasWallpaper = hasWallpaper,
+        car = LocalTk400SafeArea.current,
     ).dp
     val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val colorScheme = MaterialTheme.colorScheme
@@ -1892,6 +1886,7 @@ private fun ProfileSpaceContent(
             },
     ) {
         if (isTablet) {
+            val car = LocalTk400SafeArea.current
             val bottomDockClearance = LocalBottomBarContentPadding.current
             val tabletMotionEnabled = com.android.purebilibili.core.ui.LocalComponentMotionEnabled.current &&
                 !com.android.purebilibili.core.ui.motion.rememberSystemReduceMotion()
@@ -1915,7 +1910,7 @@ private fun ProfileSpaceContent(
             val (railMinWidthDp, railMaxWidthDp) = resolveProfileTabletRailWidthBoundsDp(
                 windowWidthDp = photoConfiguration.screenWidthDp,
             )
-            val topFeedPadding = if (hasWallpaper) tabletWallpaperRevealHeight else 12.dp
+            val topFeedPadding = if (hasWallpaper) tabletWallpaperRevealHeight else if (car) 4.dp else 12.dp
             val tabletSurfaceChrome = remember(
                 isDarkTheme,
                 colorScheme.onSurface,
@@ -1936,7 +1931,7 @@ private fun ProfileSpaceContent(
                             translationY = (1f - p) * 14.dp.toPx()
                         }
                         .verticalScroll(tabletRailScrollState),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (car) 6.dp else 16.dp),
                 ) {
                     ProfileSpaceHeader(
                         user = user,
@@ -2048,8 +2043,8 @@ private fun ProfileSpaceContent(
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                            .padding(horizontal = if (car) 12.dp else 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (car) 12.dp else 20.dp),
                     ) {
                         renderLeftRail(Modifier.widthIn(min = railMinWidthDp.dp, max = railMaxWidthDp.dp))
                         renderRightFeed(Modifier.weight(1f))
@@ -2662,15 +2657,15 @@ private fun ProfileQuickAccessDashboard(
     onFavoriteFolderClick: (Long, Long, String) -> Unit,
     contentColor: Color,
 ) = NavigationControlMotionGroup {
+    val car = LocalTk400SafeArea.current
     val shortcuts = listOf(
-        ProfileQuickAccess(stringResource(R.string.drawer_offline_cache), rememberAppDownloadIcon(), BiliPaiNavKey.DownloadList, onDownloadClick),
         ProfileQuickAccess(stringResource(R.string.bottom_nav_history), rememberAppHistoryIcon(), BiliPaiNavKey.History, onHistoryClick),
         ProfileQuickAccess(stringResource(R.string.bottom_nav_subscriptions), rememberAppBookmarkIcon(), BiliPaiNavKey.FavoriteSubscribed, onSubscriptionClick),
         ProfileQuickAccess(stringResource(R.string.bottom_nav_watch_later_desc), rememberAppWatchLaterIcon(), BiliPaiNavKey.WatchLater, onWatchLaterClick),
     )
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = if (car) 8.dp else 16.dp, vertical = if (car) 2.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (car) 8.dp else 12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -2681,19 +2676,19 @@ private fun ProfileQuickAccessDashboard(
                 val control = rememberSystemWindowNavigationControl(target, shape, action)
                 AppSurface(
                     onClick = control.onClick,
-                    modifier = Modifier.weight(1f).heightIn(min = 74.dp).then(control.modifier),
+                    modifier = Modifier.weight(1f).heightIn(min = if (car) 60.dp else 74.dp).then(control.modifier),
                     shape = shape,
                     color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.88f),
                     border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.24f)),
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = if (car) 6.dp else 10.dp, horizontal = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (car) 3.dp else 6.dp),
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
+                                .size(if (car) 28.dp else 32.dp)
                                 .clip(CircleShape)
                                 .background(AppContentColors.accent().copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center,
@@ -2970,6 +2965,7 @@ private fun ProfileSpaceHeader(
     identityAreaMinHeight: Dp = 0.dp,
     avatarEntranceScale: () -> Float = { 1f },
 ) = NavigationControlMotionGroup {
+    val car = compact && LocalTk400SafeArea.current
     val openLedger = LocalProfileLedgerNavigation.current
     val textColor = heroChrome.textColor
     val surfaceTextColor = surfaceChrome.textColor
@@ -3000,8 +2996,8 @@ private fun ProfileSpaceHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = if (car) 8.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (car) 6.dp else 12.dp)
     ) {
         if (showIdentity) {
             Box(
@@ -3013,17 +3009,13 @@ private fun ProfileSpaceHeader(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+                val avatar: @Composable () -> Unit = {
                     PageAwareAsyncImage(
                         model = user.face,
                         contentDescription = stringResource(R.string.profile_avatar_preview_desc, user.name),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(PROFILE_EXPANDED_AVATAR_SIZE_DP.dp)
+                            .size(if (car) CAR_PROFILE_AVATAR_SIZE_DP.dp else PROFILE_EXPANDED_AVATAR_SIZE_DP.dp)
                             .graphicsLayer {
                                 val scale = avatarEntranceScale()
                                 scaleX = scale
@@ -3035,6 +3027,8 @@ private fun ProfileSpaceHeader(
                             .border(2.dp, heroChrome.avatarBorderColor, CircleShape)
                             .clickable(onClick = onAvatarClick),
                     )
+                }
+                val identity: @Composable () -> Unit = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -3043,7 +3037,8 @@ private fun ProfileSpaceHeader(
                             text = user.name,
                             color = textColor,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = (if (compact) 22 else 24).sp,
+                                fontSize = (if (car) 18 else if (compact) 22 else 24).sp,
+                                lineHeight = if (car) 24.sp else MaterialTheme.typography.titleLarge.lineHeight,
                                 shadow = identityTextShadow,
                             ),
                             fontWeight = FontWeight.Bold,
@@ -3059,6 +3054,27 @@ private fun ProfileSpaceHeader(
                         color = heroChrome.secondaryTextColor,
                         style = MaterialTheme.typography.bodySmall.copy(shadow = identityTextShadow),
                     )
+                }
+                if (car) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        avatar()
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            identity()
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        avatar()
+                        identity()
+                    }
                 }
             }
         }
@@ -3083,8 +3099,8 @@ private fun ProfileSpaceHeader(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(horizontal = 12.dp, vertical = if (car) 6.dp else 10.dp),
+                verticalArrangement = Arrangement.spacedBy(if (car) 6.dp else 10.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -3401,7 +3417,7 @@ private fun ProfileSpaceTabs(
         tapPressRefractionEnabled = true,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = chromeSpec.rowHorizontalInsetDp.dp, vertical = 6.dp),
+            .padding(horizontal = chromeSpec.rowHorizontalInsetDp.dp, vertical = if (LocalTk400SafeArea.current) 2.dp else 6.dp),
     )
 }
 
@@ -3538,7 +3554,7 @@ private fun ProfileSpaceHome(
             top = if (embeddedInPanel) 6.dp else 10.dp,
             bottom = if (embeddedInPanel) 0.dp else 24.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(layoutTokens.sectionSpacingDp.dp)
+        verticalArrangement = Arrangement.spacedBy(if (LocalTk400SafeArea.current) 10.dp else layoutTokens.sectionSpacingDp.dp)
     ) {
         resolveProfileSpaceHomeSections(
             favoriteFolders = space.favoriteFolders,
@@ -3716,6 +3732,7 @@ private fun ProfileBangumiPosterCard(
 ) {
     ProfileSpacePosterCard(
         title = item.title,
+        poster = true,
         subtitle = item.progress.ifBlank { item.newEp?.indexShow.orEmpty() },
         imageUrl = item.cover,
         contentChrome = contentChrome,
@@ -3790,7 +3807,8 @@ private fun ProfileSpaceSection(
     content: @Composable RowScope.() -> Unit
 ) {
     val lfmtContext = androidx.compose.ui.platform.LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val car = LocalTk400SafeArea.current
+    Column(verticalArrangement = Arrangement.spacedBy(if (car) 4.dp else 10.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -3799,7 +3817,7 @@ private fun ProfileSpaceSection(
         ) {
             AppText(
                 text = if (count > 0) "$title  ${com.android.purebilibili.core.util.LocalizedFormatUtils.formatStat(lfmtContext, count.toLong())}" else title,
-                style = MaterialTheme.typography.titleMedium,
+                style = if (car) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 color = textColor,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
@@ -3834,12 +3852,20 @@ private fun ProfileSpacePosterCard(
     contentChrome: ProfileContentChrome,
     onClick: () -> Unit,
     transitionTarget: BiliPaiNavKey? = null,
+    poster: Boolean = false,
 ) {
-    val cardTokens = remember { resolveProfileCardTokens() }
+    val car = LocalTk400SafeArea.current
+    val cardTokens = remember(car, poster) {
+        if (car) carProfileCardTokens(poster) else resolveProfileCardTokens()
+    }
     val cardShape = AppShapes.borderedContainer(ContainerLevel.Card)
     val cardWidth = cardTokens.widthDp.dp
     val coverHeight = resolveProfileCardCoverHeightDp(cardTokens).dp
-    val cardHeight = resolveProfileCardHeightDp(cardTokens).dp
+    val metadataHeight = with(LocalDensity.current) {
+        if (car) maxOf(cardTokens.metadataHeightDp.dp, 18.sp.toDp() + 16.sp.toDp() + 12.dp)
+        else cardTokens.metadataHeightDp.dp
+    }
+    val cardHeight = coverHeight + metadataHeight
     val folderControl = if (transitionTarget is BiliPaiNavKey.SeasonSeriesDetail) {
         rememberSystemWindowNavigationControl(transitionTarget, cardShape, onClick)
     } else null
@@ -3901,14 +3927,15 @@ private fun ProfileSpacePosterCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(cardTokens.metadataHeightDp.dp)
+                    .height(metadataHeight)
                     .background(contentChrome.cardMetadataColor)
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(horizontal = if (car) 7.dp else 10.dp, vertical = if (car) 5.dp else 7.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 AppText(
                     text = title,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = if (car) MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 18.sp)
+                        else MaterialTheme.typography.bodyMedium,
                     color = contentChrome.onSurfaceColor,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -3916,7 +3943,8 @@ private fun ProfileSpacePosterCard(
                 )
                 AppText(
                     text = subtitle.ifBlank { stringResource(R.string.profile_visibility_public) },
-                    style = MaterialTheme.typography.labelSmall,
+                    style = if (car) MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp)
+                        else MaterialTheme.typography.labelSmall,
                     color = contentChrome.onSurfaceVariantColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -6022,7 +6050,6 @@ fun ServicesSection(
 ) = NavigationControlMotionGroup {
     val accountAction = rememberProfileAccountPopupAction(onAccountManageClick)
     val queryAicu = com.android.purebilibili.feature.aicu.LocalAicuNavigation.current
-    val downloadIcon = rememberAppDownloadIcon()
     val historyIcon = rememberAppHistoryIcon()
     val bookmarkIcon = rememberAppBookmarkIcon()
     val watchLaterIcon = rememberAppWatchLaterIcon()
@@ -6044,7 +6071,6 @@ fun ServicesSection(
 
     if (isTablet) {
         val tabletServiceShape = AppShapes.container(ContainerLevel.Card)
-        val downloadControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.DownloadList, tabletServiceShape, onDownloadClick)
         val historyControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.History, tabletServiceShape, onHistoryClick)
         val favoriteControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.Favorite, tabletServiceShape, onFavoriteClick)
         val watchLaterControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.WatchLater, tabletServiceShape, onWatchLaterClick)
@@ -6056,7 +6082,6 @@ fun ServicesSection(
         )
         val accountSwitchTitle = stringResource(R.string.home_switch_account)
         val items = buildList {
-            add(Triple(stringResource(R.string.drawer_offline_cache), downloadIcon, downloadControl))
             if (showHistoryService) add(Triple(stringResource(R.string.bottom_nav_history_desc), historyIcon, historyControl))
             if (showFavoriteService) add(Triple(stringResource(R.string.drawer_my_favorites), bookmarkIcon, favoriteControl))
             add(Triple(stringResource(R.string.bottom_nav_watch_later_desc), watchLaterIcon, watchLaterControl))
@@ -6107,7 +6132,6 @@ fun ServicesSection(
 
     } else {
         val serviceShape = AppShapes.container(ContainerLevel.Card)
-        val downloadControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.DownloadList, serviceShape, onDownloadClick)
         val historyControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.History, serviceShape, onHistoryClick)
         val favoriteControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.Favorite, serviceShape, onFavoriteClick)
         val watchLaterControl = rememberSystemWindowNavigationControl(BiliPaiNavKey.WatchLater, serviceShape, onWatchLaterClick)
@@ -6137,15 +6161,6 @@ fun ServicesSection(
                         )
                         ProfileServiceDivider(contentColor)
                     }
-                    ProfileServiceRow(
-                        icon = downloadIcon,
-                        title = stringResource(R.string.drawer_offline_cache),
-                        onClick = downloadControl.onClick,
-                        modifier = downloadControl.modifier,
-                        iconTint = AppContentColors.accent(),
-                        textColor = contentColor,
-                    )
-                    ProfileServiceDivider(contentColor)
                     if (showHistoryService) {
                         ProfileServiceRow(
                             icon = historyIcon,
@@ -6231,14 +6246,6 @@ fun ServicesSection(
                         AppPreference(icon = historyIcon, title = stringResource(R.string.profile_service_aicu_query),
                             onClick = { queryAicu(null) }, iconTint = secondaryAccent, textColor = contentColor)
                     }
-                    AppPreference(
-                        icon = downloadIcon,
-                        title = stringResource(R.string.drawer_offline_cache),
-                        onClick = downloadControl.onClick,
-                        contentModifier = downloadControl.modifier,
-                        iconTint = AppContentColors.accent(),
-                        textColor = contentColor
-                    )
                     if (showHistoryService) {
                         AppPreference(
                             icon = historyIcon,

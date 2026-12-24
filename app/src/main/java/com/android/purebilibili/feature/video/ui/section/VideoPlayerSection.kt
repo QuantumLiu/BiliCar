@@ -1293,6 +1293,11 @@ private fun VideoPlayerSectionContent(
         mutableStateOf(INITIAL_PLAYER_CONTROLS_VISIBLE || reattachingPausedPlayback)
     }
     var showControls by showControlsState
+    val carDetails = com.android.purebilibili.feature.video.screen.LocalCarPlaybackPane.current
+    if (carDetails != null && !carDetails.open) {
+        // Enter unobstructed playback once. Subsequent taps use the normal controls timer.
+        LaunchedEffect(carDetails, showControlsState) { showControls = false }
+    }
     val hasAutoHiddenControlsForCurrentVideo = remember(currentPlaybackIdentity) {
         mutableStateOf(INITIAL_PLAYER_CHROME_AUTO_HIDE_HANDLED)
     }

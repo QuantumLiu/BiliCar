@@ -157,8 +157,8 @@ android {
         targetSdk = 37
         // 版本名按发行计划确定；versionCode 每次发布单调 +1
         // 规范：docs/wiki/VERSIONING.md · 更新日志：CHANGELOG.md
-        versionCode = 693
-        versionName = "0.15.1"
+        versionCode = 697
+        versionName = "0.15.1-tk400.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -216,7 +216,7 @@ android {
             // Debug 构建保持快速编译
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "app_name", "BiliPai Debug")
+            resValue("string", "app_name", "BiliCar")
             buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "true")
             buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", debugVerboseLogsEnabled.toString())
             buildConfigField(
@@ -232,7 +232,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "BiliPai Dev")
+            resValue("string", "app_name", "BiliCar Dev")
             buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "true")
             buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", "false")
             buildConfigField("boolean", "ENABLE_VERBOSE_RUNTIME_LOG_PERSISTENCE", "false")
@@ -244,7 +244,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-smooth"
-            resValue("string", "app_name", "BiliPai Smooth")
+            resValue("string", "app_name", "BiliCar Smooth")
             buildConfigField("boolean", "ALLOW_HARDCODED_DNS_FALLBACK", "true")
             buildConfigField("boolean", "ENABLE_VERBOSE_DEBUG_LOGS", "false")
             buildConfigField("boolean", "ENABLE_VERBOSE_RUNTIME_LOG_PERSISTENCE", "false")
@@ -398,8 +398,8 @@ androidComponents {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-        // 并行执行 JVM 后端 IR → 字节码生成；固定 4 线程在 16GB 开发机上平衡吞吐与堆峰值。
-        freeCompilerArgs.add("-Xbackend-threads=4")
+        // Kotlin 2.5.0 的并行 JVM IR 生成在本模块触发过 ArrayList 并发写入越界。
+        freeCompilerArgs.add("-Xbackend-threads=1")
     }
 }
 

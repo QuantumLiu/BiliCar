@@ -9,6 +9,18 @@ import org.junit.Test
 
 class HomeFeedCardDensityPolicyTest {
     @Test
+    fun carFeed_usesTheSameCoverAndStatsInBothHeights() {
+        for (lines in 1..2) {
+            val layout = carHomeFeedCardLayout(lines)
+            assertTrue(layout.carFeed)
+            assertTrue(layout.compactStatsOnCover)
+            assertEquals(16f / 9f, layout.coverAspectRatio, 0.0001f)
+            assertEquals(lines, layout.titleMaxLines)
+            assertEquals(8, layout.itemSpacingDp)
+        }
+    }
+
+    @Test
     fun extraLargeEightColumnGrid_usesDenseMetadataWithoutLosingSecondTitleLine() {
         val policy = resolveHomeFeedCardDensityPolicy(
             style = HomeFeedCardStyle.CURRENT,

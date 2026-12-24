@@ -945,7 +945,7 @@ private fun VideoPlayerOverlayContent(
     val openQualityMenu = { showQualityMenu = true }
     val openSpeedMenu = { showSpeedMenu = true }
     val topShortcutSelection = FullscreenTopShortcut.entries.firstOrNull {
-        it.entry.id == fullscreenMenuConfiguration?.topShortcutId
+        it != FullscreenTopShortcut.DOWNLOAD && it.entry.id == fullscreenMenuConfiguration?.topShortcutId
     }
     val onShowPlaybackInfo = { showPlayerInformation = true }
     val onTopShortcutClick = when (topShortcutSelection) {
@@ -1826,6 +1826,12 @@ private fun VideoPlayerOverlayContent(
                             )
                         }
                     }
+                }
+                val carDetails = com.android.purebilibili.feature.video.screen.LocalCarPlaybackPane.current
+                if (carDetails != null && !carDetails.open && showUpperPlayerChrome) {
+                    com.android.purebilibili.feature.video.screen.CarDetailHandle(
+                        carDetails, Modifier.align(Alignment.CenterEnd),
+                    )
                 }
                 if (detailControls == null) Column(
                     modifier = Modifier.align(Alignment.BottomStart)

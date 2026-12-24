@@ -450,7 +450,6 @@ internal val additionalSettingsDirectory: List<PlaybackSettingItem>
         target = SettingsSearchTarget.DIAGNOSTICS,
         openCategory = true,
     ),
-    PlaybackSettingItem("help.auto_check_update_enabled", localizedString(R.string.w16a_dir_auto_update, "自动检查更新"), SettingsRootCategory.SYSTEM_ABOUT, "help_options", { context -> com.android.purebilibili.core.store.SettingsManager.getAutoCheckAppUpdate(context).map { if (it) localizedString(R.string.vp_ov_enable, "开启") else localizedString(R.string.w15_off, "关闭") } }, target = SettingsSearchTarget.ABOUT_SUPPORT, openCategory = true),
     PlaybackSettingItem(
         settingId = "help.github_mirror_enabled",
         title = localizedString(R.string.w16a_dir_use_mirror, "使用镜像源"),

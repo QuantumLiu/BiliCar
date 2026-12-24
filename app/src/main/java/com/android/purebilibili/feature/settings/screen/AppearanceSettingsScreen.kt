@@ -896,6 +896,20 @@ private fun AppearanceSettingsContent(
                     )
                     AppPreferenceDivider()
 
+                    com.android.purebilibili.core.car.LocalCarDisplay.current?.let { display ->
+                        SettingsSingleChoicePreference(
+                            icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_ORIENTATION_POLICY),
+                            title = stringResource(R.string.car_content_side),
+                            subtitle = stringResource(R.string.car_content_side_summary),
+                            options = listOf(
+                                AppSegmentOption(false, stringResource(R.string.car_left)),
+                                AppSegmentOption(true, stringResource(R.string.car_right)),
+                            ),
+                            selectedValue = display.right,
+                            onSelectionChange = display::selectRight,
+                        )
+                        AppPreferenceDivider()
+                    }
                     SettingsItemAnchor("appearance.app_orientation_policy") {
                         SettingsSingleChoicePreference(
                             icon = rememberSettingsSemanticIcon(SettingsIconRole.APP_ORIENTATION_POLICY),

@@ -155,12 +155,6 @@ import com.android.purebilibili.data.repository.FavoriteRepository
 import com.android.purebilibili.data.repository.WatchLaterRepository
 import com.android.purebilibili.feature.list.resolveCommonListRenderKeys
 import com.android.purebilibili.feature.list.resolveHistoryFilterTabChromeSpec
-import com.android.purebilibili.feature.download.BatchDownloadReportDialog
-import com.android.purebilibili.feature.download.FeedBatchDownloadModalHost
-import com.android.purebilibili.feature.download.FeedBatchDownloadReport
-import com.android.purebilibili.feature.download.FeedDownloadVideo
-import com.android.purebilibili.feature.download.summarizeBatchDownloadQueueResult
-import com.android.purebilibili.feature.download.supportsBatchVideoDownload
 import com.android.purebilibili.feature.personal.PersonalMediaCardFrame
 import com.android.purebilibili.feature.personal.PersonalMediaCardSkeleton
 import com.android.purebilibili.feature.home.components.cards.HorizontalVideoStatRow
@@ -1140,8 +1134,6 @@ fun WatchLaterScreen(
     var pendingTransferCopy by rememberSaveable(accountIdentity) { mutableStateOf<Boolean?>(null) }
     var selectedTransferFolderId by rememberSaveable(accountIdentity) { mutableStateOf<Long?>(null) }
     var pendingManagementAction by rememberSaveable(accountIdentity) { mutableStateOf<WatchLaterManagementAction?>(null) }
-    var watchLaterBatchDownloadRequest by remember { mutableStateOf<List<FeedDownloadVideo>?>(null) }
-    var watchLaterBatchDownloadReport by remember { mutableStateOf<FeedBatchDownloadReport?>(null) }
     var searchQuery by rememberSaveable(accountIdentity) {
         mutableStateOf(if (accountIdentity == initialAccountIdentity) initialSearchQuery else "")
     }
@@ -1390,22 +1382,6 @@ fun WatchLaterScreen(
         }
         AppTextButton(
             enabled = selectedBvids.isNotEmpty() && !state.isManaging,
-            onClick = {
-                val videos = state.items
-                    .filter { it.bvid in selectedBvids && it.supportsBatchVideoDownload() }
-                    .distinctBy { it.bvid }
-                    .map { FeedDownloadVideo(bvid = it.bvid, title = it.title) }
-                if (videos.isNotEmpty()) {
-                    watchLaterBatchDownloadRequest = videos
-                } else {
-                    AppStatusPillBus.showOrToast(context, context.getString(R.string.w13_wl_unsupported_cache))
-                }
-            },
-        ) {
-            AppText(stringResource(R.string.w13_cache))
-        }
-        AppTextButton(
-            enabled = selectedBvids.isNotEmpty() && !state.isManaging,
             onClick = { showBatchDeleteConfirm = true },
         ) {
             AppText(
@@ -1576,16 +1552,6 @@ fun WatchLaterScreen(
                                                             )
                                                         }
                                                     }
-                                                },
-                                            ),
-                                            AppWindowAction(
-                                                label = stringResource(R.string.w13_dl_batch_cache),
-                                                enabled = !state.isManaging && displayedItems.any { it.supportsBatchVideoDownload() },
-                                                onClick = {
-                                                    watchLaterBatchDownloadRequest = displayedItems
-                                                        .filter { it.supportsBatchVideoDownload() }
-                                                        .distinctBy { it.bvid }
-                                                        .map { FeedDownloadVideo(bvid = it.bvid, title = it.title) }
                                                 },
                                             ),
                                             AppWindowAction(
@@ -2090,33 +2056,6 @@ fun WatchLaterScreen(
                     AppText(stringResource(R.string.w13_cancel))
                 }
             }
-        )
-    }
-
-    FeedBatchDownloadModalHost(
-        request = watchLaterBatchDownloadRequest,
-        dialogTitle = stringResource(R.string.w13_wl_title),
-        onDismissRequest = { watchLaterBatchDownloadRequest = null },
-        onCompleted = { completed ->
-            if (isBatchMode) {
-                selectedBvids = emptySet()
-                isBatchMode = false
-            }
-            if (completed.failures.isNotEmpty()) {
-                watchLaterBatchDownloadReport = completed
-            } else {
-                AppStatusPillBus.showOrToast(
-                    context,
-                    summarizeBatchDownloadQueueResult(completed.result),
-                )
-            }
-        },
-    )
-
-    watchLaterBatchDownloadReport?.let { completed ->
-        BatchDownloadReportDialog(
-            report = completed,
-            onDismiss = { watchLaterBatchDownloadReport = null },
         )
     }
 }

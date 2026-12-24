@@ -12,7 +12,6 @@ import com.android.purebilibili.feature.video.viewmodel.resolveReplyCount
 import com.android.purebilibili.core.ui.AppContentColors
 import com.android.purebilibili.core.ui.AppIcons
 import com.android.purebilibili.core.ui.AppInteractionColors
-import com.android.purebilibili.core.ui.rememberAppDownloadIcon
 import com.android.purebilibili.core.ui.rememberAppShareIcon
 import com.android.purebilibili.core.ui.rememberAppWatchLaterIcon
 import com.android.purebilibili.feature.video.ui.section.BiliActionButton
@@ -854,24 +853,6 @@ fun BangumiPlayerContent(
                         )
                     }
                     val canDownloadEpisode = detail.rights?.allowDownload != 0 && currentEpisode.cid > 0L
-                    val isEpisodeDownloaded = currentEpisodeDownloadProgress >= 1f
-                    val isEpisodeDownloading = currentEpisodeDownloadProgress in 0f..0.99f
-                    val downloadLabel = when {
-                        isEpisodeDownloaded -> stringResource(R.string.w12_cached)
-                        isEpisodeDownloading -> "${(currentEpisodeDownloadProgress * 100).toInt()}%"
-                        else -> stringResource(R.string.w12_cache)
-                    }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        BiliActionButton(
-                            icon = if (isEpisodeDownloaded) Icons.Outlined.Check else rememberAppDownloadIcon(),
-                            text = downloadLabel,
-                            isActive = isEpisodeDownloaded || isEpisodeDownloading,
-                            activeColor = actionColor,
-                            enabled = canDownloadEpisode,
-                            onClick = onDownloadClick,
-                            horizontalPadding = actionButtonHorizontalPadding,
-                        )
-                    }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         BiliActionButton(
                             icon = rememberAppShareIcon(),
@@ -908,16 +889,6 @@ fun BangumiPlayerContent(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    AppButton(
-                        onClick = onDownloadClick,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = AppContentColors.secondaryText()
-                        )
-                    ) {
-                        AppText(stringResource(R.string.w12_pgm_cache_course))
-                    }
                     AppButton(
                         onClick = onShareClick,
                         modifier = Modifier.weight(1f),

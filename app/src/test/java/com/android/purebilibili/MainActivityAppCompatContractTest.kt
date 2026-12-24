@@ -40,18 +40,16 @@ class MainActivityAppCompatContractTest {
     }
 
     @Test
-    fun maidSplashTheme_shouldUseRoundedLayeredDrawables() {
+    fun biliCarSplashTheme_shouldUseAdaptiveCarIcon() {
         val lightThemes = loadResourceText("values/themes.xml")
         val nightThemes = loadResourceText("values-night/themes.xml")
 
-        assertTrue(
-            lightThemes.contains("""<item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_blue_snow_maid</item>"""),
-            "Light splash theme should use the rounded layered maid drawable"
-        )
-        assertTrue(
-            nightThemes.contains("""<item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_blue_snow_maid</item>"""),
-            "Night splash theme should use the rounded layered maid drawable"
-        )
+        listOf(lightThemes, nightThemes).forEach { theme ->
+            assertTrue(theme.contains("""<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_bilicar</item>"""))
+        }
+        val icon = loadResourceText("mipmap-anydpi-v26/ic_bilicar.xml")
+        assertTrue(icon.contains("@drawable/bilicar_mark"))
+        assertTrue(icon.contains("@color/bilicar_pink"))
         assertTrue(
             lightThemes.contains("""<item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>"""),
             "Light splash theme should not add a second icon background around the adaptive icon"
@@ -605,7 +603,7 @@ class MainActivityAppCompatContractTest {
         val manifest = loadResourceText("../AndroidManifest.xml")
 
         mapOf(
-            "MainActivityAliasBlueSnowMaidV2" to SplashAliasContract("MainActivitySplashBlueSnowMaid", "Theme.PureBiliBili.Splash.BlueSnowMaid", "ic_launcher_blue_snow_maid"),
+            "MainActivityAliasBlueSnowMaidV2" to SplashAliasContract("MainActivitySplashBlueSnowMaid", "Theme.PureBiliBili.Splash.BlueSnowMaid", "ic_bilicar", splashActivityRoundIcon = "@mipmap/ic_bilicar"),
             "MainActivityAliasBlueSnowMaidAnnouncement" to SplashAliasContract("MainActivitySplashBlueSnowMaidAnnouncement", "Theme.PureBiliBili.Splash.BlueSnowMaidAnnouncement", "ic_launcher_blue_snow_maid_announcement"),
             "MainActivityAliasBlueSnowMaidAnnouncementLight" to SplashAliasContract("MainActivitySplashBlueSnowMaidAnnouncementLight", "Theme.PureBiliBili.Splash.BlueSnowMaidAnnouncementLight", "ic_launcher_blue_snow_maid_announcement_light"),
             "MainActivityAliasBlueSnowMaidAnnouncementDark" to SplashAliasContract("MainActivitySplashBlueSnowMaidAnnouncementDark", "Theme.PureBiliBili.Splash.BlueSnowMaidAnnouncementDark", "ic_launcher_blue_snow_maid_announcement_dark"),
@@ -675,7 +673,7 @@ class MainActivityAppCompatContractTest {
         )
 
         listOf(
-            "MainActivityAliasBlueSnowMaidNoIcon" to "ic_launcher_blue_snow_maid",
+            "MainActivityAliasBlueSnowMaidNoIcon" to "ic_bilicar",
             "MainActivityAliasBlueSnowMaidAnnouncementNoIcon" to "ic_launcher_blue_snow_maid_announcement",
             "MainActivityAliasBlueSnowMaidAnnouncementLightNoIcon" to "ic_launcher_blue_snow_maid_announcement_light",
             "MainActivityAliasBlueSnowMaidAnnouncementDarkNoIcon" to "ic_launcher_blue_snow_maid_announcement_dark",
@@ -714,7 +712,7 @@ class MainActivityAppCompatContractTest {
     @Test
     fun splashFlyout_shouldReuseLauncherIconForSelectedLauncherComponent() {
         mapOf(
-            "com.android.purebilibili.MainActivityAliasBlueSnowMaidV2" to R.mipmap.ic_launcher_blue_snow_maid,
+            "com.android.purebilibili.MainActivityAliasBlueSnowMaidV2" to R.mipmap.ic_bilicar,
             "com.android.purebilibili.MainActivitySplashBlueSnowMaid" to R.drawable.splash_icon_blue_snow_maid,
             "com.android.purebilibili.MainActivityAliasBlueSnowMaidAnnouncement" to R.mipmap.ic_launcher_blue_snow_maid_announcement,
             "com.android.purebilibili.MainActivitySplashBlueSnowMaidAnnouncement" to R.drawable.splash_icon_blue_snow_maid_announcement,
@@ -746,7 +744,7 @@ class MainActivityAppCompatContractTest {
             "com.android.purebilibili.MainActivityAliasYuki" to R.mipmap.ic_launcher_3d,
             "com.android.purebilibili.MainActivityAliasAnime" to R.mipmap.ic_launcher_3d,
             "com.android.purebilibili.MainActivityAliasHeadphone" to R.mipmap.ic_launcher_3d,
-            "com.android.purebilibili.MainActivityAliasBlueSnowMaidNoIcon" to R.mipmap.ic_launcher_blue_snow_maid,
+            "com.android.purebilibili.MainActivityAliasBlueSnowMaidNoIcon" to R.mipmap.ic_bilicar,
             "com.android.purebilibili.MainActivityAliasBlueSnowMaidFrontNoIcon" to R.mipmap.ic_launcher_blue_snow_maid_front,
             "com.android.purebilibili.MainActivityAlias3DNoIcon" to R.mipmap.ic_launcher_3d
         ).forEach { (className, iconResId) ->
@@ -758,7 +756,7 @@ class MainActivityAppCompatContractTest {
     }
 
     @Test
-    fun blueSnowMaid_shouldBeManifestDefaultAndPlayStoreAssetShouldBeValid() {
+    fun biliCar_shouldBeManifestDefaultAndPlayStoreAssetShouldBeValid() {
         val manifest = loadResourceText("../AndroidManifest.xml")
         val defaultAliasBlock = Regex(
             """<activity-alias\b(?=[^>]*android:name="\.MainActivityAliasBlueSnowMaidV2")[\s\S]*?</activity-alias>"""
@@ -772,8 +770,8 @@ class MainActivityAppCompatContractTest {
         ).firstOrNull { it.exists() } ?: error("Cannot locate ic_launcher-playstore.png")
         val playStoreHeader = readPngHeader(playStoreIcon)
 
-        assertTrue(manifest.contains("""android:icon="@mipmap/ic_launcher_blue_snow_maid"""))
-        assertTrue(manifest.contains("""android:roundIcon="@mipmap/ic_launcher_blue_snow_maid_round"""))
+        assertTrue(manifest.contains("""android:icon="@mipmap/ic_bilicar"""))
+        assertTrue(manifest.contains("""android:roundIcon="@mipmap/ic_bilicar"""))
         assertTrue(defaultAliasBlock.contains("""android:enabled="true"""))
         assertTrue(legacyDefaultAliasBlock.contains("""android:enabled="false"""))
         assertTrue(playStoreHeader.width == 512 && playStoreHeader.height == 512)

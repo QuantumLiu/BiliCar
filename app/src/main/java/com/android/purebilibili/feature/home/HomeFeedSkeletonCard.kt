@@ -32,6 +32,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.android.purebilibili.core.car.CAR_AUTHOR_LINE_SP
+import com.android.purebilibili.core.car.CAR_TITLE_LINE_SP
 import com.android.purebilibili.feature.home.components.cards.HORIZONTAL_VIDEO_CARD_VERTICAL_PADDING_DP
 import com.android.purebilibili.core.store.HomeWallpaperEffectMode
 import com.android.purebilibili.core.ui.AppSurfaceTokens
@@ -67,6 +70,7 @@ internal fun HomeFeedSkeletonCard(
     storyHorizontalPadding: androidx.compose.ui.unit.Dp = 0.dp,
     cardCornerRadiusDp: Int? = null,
     horizontal: Boolean = false,
+    carFeed: Boolean = false,
 ) {
     if (horizontal && !storyStyle) {
         HomeHorizontalFeedSkeletonCard(
@@ -149,14 +153,16 @@ internal fun HomeFeedSkeletonCard(
             if (storyStyle && !compactMetadata) com.android.purebilibili.core.ui.FeedTitleHierarchy.Standard
             else com.android.purebilibili.core.ui.FeedTitleHierarchy.Compact,
         )
-        val bottomPadding = if (compactMetadata) 6.dp else 8.dp
+        val bottomPadding = if (carFeed) 3.dp else if (compactMetadata) 6.dp else 8.dp
         val nativeMiuix = com.android.purebilibili.core.ui.isMiuixNonGlassEnabled()
         val horizontalPadding = when {
+            carFeed -> 8.dp
             storyStyle -> 0.dp
             nativeMiuix -> AppSpacingTokens.Small
             else -> 10.dp
         }
         val topPadding = when {
+            carFeed -> 4.dp
             storyStyle -> 0.dp
             nativeMiuix -> AppSpacingTokens.Small
             else -> bottomPadding
@@ -173,13 +179,13 @@ internal fun HomeFeedSkeletonCard(
             val skTitle = stringResource(R.string.w11_skeleton_title)
             com.android.purebilibili.core.ui.skeleton.ContentSkeletonText(
                 text = List(titleMinLines.coerceAtLeast(1)) { skTitle }.joinToString("\n"),
-                style = typography.title,
+                style = if (carFeed) typography.title.copy(fontSize = 14.sp, lineHeight = CAR_TITLE_LINE_SP.sp) else typography.title,
                 colorProvider = blockColor,
                 modifier = Modifier.fillMaxWidth(),
-                maxLines = 2,
+                maxLines = if (carFeed) titleMinLines else 2,
                 minLines = titleMinLines,
             )
-            val titleToMetadataSpacing = if (storyStyle) {
+            val titleToMetadataSpacing = if (carFeed) 1.dp else if (storyStyle) {
                 if (compactMetadata) 6.dp else 8.dp
             } else {
                 if (compactMetadata) 4.dp else 6.dp
@@ -190,7 +196,13 @@ internal fun HomeFeedSkeletonCard(
                     .fillMaxWidth()
                     .padding(end = if (storyStyle) 0.dp else 24.dp),
             ) {
-                if (storyStyle) {
+                if (carFeed) {
+                    com.android.purebilibili.core.ui.skeleton.ContentSkeletonText(
+                        stringResource(R.string.w11_skeleton_up),
+                        typography.author.copy(fontSize = 12.sp, lineHeight = CAR_AUTHOR_LINE_SP.sp),
+                        blockColor,
+                    )
+                } else if (storyStyle) {
                     if (!compactStatsOnCover || storyStyle) {
                         androidx.compose.foundation.layout.FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -251,7 +263,7 @@ internal fun HomeFeedSkeletonCard(
                         }
                     }
                 }
-                if (showPublishTime && !storyStyle) {
+                if (showPublishTime && !storyStyle && !carFeed) {
                     val footerSpacing = when {
                         compactCornerFooter -> AppSpacingTokens.Micro
                         compactMetadata -> AppSpacingTokens.ExtraSmall

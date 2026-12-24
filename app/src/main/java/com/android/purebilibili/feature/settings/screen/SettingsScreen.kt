@@ -149,10 +149,6 @@ fun SettingsScreen(
     val feedSources by remember(context) { SettingsManager.getFeedSources(context) }.collectAsStateWithLifecycle(
         initialValue = remember(context) { SettingsManager.getFeedSourcesSync(context) }
     )
-    val autoCheckUpdateEnabled by remember(context) { SettingsManager.getAutoCheckAppUpdate(context) }
-        .collectAsStateWithLifecycle(initialValue = true)
-    val appUpdateChannel by remember(context) { SettingsManager.getAppUpdateChannel(context) }
-        .collectAsStateWithLifecycle(initialValue = SettingsManager.AppUpdateChannel.STABLE)
     val incrementalTimelineRefreshEnabled by remember(context) { SettingsManager.getIncrementalTimelineRefresh(context) }
         .collectAsStateWithLifecycle(initialValue = false)
     val dynamicVisibleTabIds by remember(context) { SettingsManager.getDynamicTabVisibleTabs(context) }
@@ -194,10 +190,6 @@ fun SettingsScreen(
     var showDonateDialog by remember { mutableStateOf(false) }
     val donationOrigin = remember { DonationDialogOrigin() }
     var showReleaseDisclaimerDialog by remember { mutableStateOf(false) }
-    var isCheckingUpdate by remember { mutableStateOf(false) }
-    var updateStatusText by remember { mutableStateOf(context.getString(R.string.settings_update_tap_to_check)) }
-    var updateCheckResult by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
-    var changelogCheckResult by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
     val currentReleaseEvidence = state.currentReleaseEvidence
     val installedApkSha256 = state.installedApkSha256
 
@@ -312,12 +304,6 @@ fun SettingsScreen(
     val onEasterEggChange: (Boolean) -> Unit = { enabled ->
         scope.launch { SettingsManager.setEasterEggEnabled(context, enabled) }
     }
-    val onAutoCheckUpdateChange: (Boolean) -> Unit = { enabled ->
-        scope.launch { SettingsManager.setAutoCheckAppUpdate(context, enabled) }
-    }
-    val onAppUpdateChannelChange: (SettingsManager.AppUpdateChannel) -> Unit = { channel ->
-        scope.launch { SettingsManager.setAppUpdateChannel(context, channel) }
-    }
 
     val onVersionClickAction: () -> Unit = {
         versionClickCount++
@@ -374,93 +360,6 @@ fun SettingsScreen(
         )
     }
     val onDisclaimerClick: () -> Unit = { showReleaseDisclaimerDialog = true }
-    suspend fun runUpdateCheck(
-        silent: Boolean,
-        shouldOpenReleaseNotes: Boolean = false
-    ) {
-        isCheckingUpdate = true
-        if (!silent) {
-            updateStatusText = context.getString(R.string.settings_update_checking)
-        }
-        val showUpdatePill = !silent || shouldOpenReleaseNotes
-        if (showUpdatePill) {
-            AppStatusPillBus.loading(
-                message = context.getString(R.string.settings_update_in_progress),
-                replaceKey = "settings_update_check",
-            )
-        }
-        var pillResolved = false
-        try {
-            val result = AppUpdateChecker.check(
-                currentVersion = com.android.purebilibili.BuildConfig.VERSION_NAME,
-                currentVersionCode = com.android.purebilibili.BuildConfig.VERSION_CODE,
-                includePrerelease = appUpdateChannel == SettingsManager.AppUpdateChannel.BETA
-            )
-            result.onSuccess { info ->
-                viewModel.recordReleaseEvidence(info)
-                updateStatusText = info.message
-                when (resolveAppUpdateDialogMode(info.isUpdateAvailable, shouldOpenReleaseNotes)) {
-                    AppUpdateDialogMode.UPDATE_AVAILABLE -> {
-                        if (showUpdatePill) AppStatusPillBus.dismiss()
-                        pillResolved = true
-                        updateCheckResult = info
-                    }
-                    AppUpdateDialogMode.CHANGELOG -> {
-                        if (showUpdatePill) AppStatusPillBus.dismiss()
-                        pillResolved = true
-                        changelogCheckResult = info
-                    }
-                    AppUpdateDialogMode.NONE -> {
-                        if (!silent) {
-                            AppStatusPillBus.showOrToast(
-                                context = context,
-                                message = info.message,
-                                replaceKey = "settings_update_check",
-                            )
-                            pillResolved = true
-                        }
-                    }
-                }
-            }.onFailure { error ->
-                if (showUpdatePill) {
-                    updateStatusText = context.getString(R.string.settings_update_failed)
-                    AppStatusPillBus.showOrToast(
-                        context = context,
-                        message = error.toUserFriendlyMessage(context.getString(R.string.settings_update_error)),
-                        replaceKey = "settings_update_check",
-                    )
-                    pillResolved = true
-                }
-            }
-        } finally {
-            if (showUpdatePill && !pillResolved) AppStatusPillBus.dismiss()
-            isCheckingUpdate = false
-        }
-    }
-    val onCheckUpdateAction: () -> Unit = {
-        if (isCheckingUpdate) {
-            AppStatusPillBus.showOrToast(context, context.getString(R.string.settings_update_in_progress))
-        } else {
-            scope.launch {
-                runUpdateCheck(
-                    silent = false,
-                    shouldOpenReleaseNotes = false
-                )
-            }
-        }
-    }
-    val onViewReleaseNotesAction: () -> Unit = {
-        if (isCheckingUpdate) {
-            AppStatusPillBus.showOrToast(context, context.getString(R.string.settings_update_in_progress))
-        } else {
-            scope.launch {
-                runUpdateCheck(
-                    silent = true,
-                    shouldOpenReleaseNotes = true
-                )
-            }
-        }
-    }
 
     // Effects
     LaunchedEffect(showCacheDialog) {
@@ -733,21 +632,6 @@ fun SettingsScreen(
         )
     }
 
-    updateCheckResult?.let { info ->
-        AppUpdateDialogHost(
-            update = info,
-            onDismissRequest = { updateCheckResult = null },
-        )
-    }
-
-    changelogCheckResult?.let { info ->
-        AppUpdateDialogHost(
-            update = info,
-            showReleaseNotesOnly = true,
-            onDismissRequest = { changelogCheckResult = null },
-        )
-    }
-
     val onOpenLinksAction: () -> Unit = {
         try {
             val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -772,8 +656,8 @@ fun SettingsScreen(
         showEasterEggDialog = showEasterEggDialog,
         showDonateDialog = showDonateDialog,
         showReleaseDisclaimerDialog = showReleaseDisclaimerDialog,
-        showUpdateResult = updateCheckResult != null,
-        showChangelogResult = changelogCheckResult != null,
+        showUpdateResult = false,
+        showChangelogResult = false,
     )
     SettingsLocalBackHandler(enabled = settingsBackTarget != SettingsBackTarget.NONE) {
         when (settingsBackTarget) {
@@ -792,8 +676,7 @@ fun SettingsScreen(
             }
             SettingsBackTarget.DONATE_DIALOG -> showDonateDialog = false
             SettingsBackTarget.RELEASE_DISCLAIMER_DIALOG -> showReleaseDisclaimerDialog = false
-            SettingsBackTarget.UPDATE_RESULT -> updateCheckResult = null
-            SettingsBackTarget.CHANGELOG_RESULT -> changelogCheckResult = null
+            SettingsBackTarget.UPDATE_RESULT, SettingsBackTarget.CHANGELOG_RESULT -> Unit
         }
     }
 
@@ -838,8 +721,6 @@ fun SettingsScreen(
                     onVerificationClick = onVerificationClick,
                     onBuildSourceClick = onBuildSourceClick,
                     onBuildFingerprintClick = onBuildFingerprintClick,
-                    onCheckUpdateClick = onCheckUpdateAction,
-                    onViewReleaseNotesClick = onViewReleaseNotesAction,
                     onVersionClick = onVersionClickAction,
                     onReplayOnboardingClick = onReplayOnboardingClick,
                     onTelegramClick = onTelegramClick,
@@ -869,8 +750,6 @@ fun SettingsScreen(
                     onAnalyticsChange = onAnalyticsChange,
                     onEnhancedDiagnosticLoggingChange = onEnhancedDiagnosticLoggingChange,
                     onEasterEggChange = onEasterEggChange,
-                    onAutoCheckUpdateChange = onAutoCheckUpdateChange,
-                    onAppUpdateChannelChange = onAppUpdateChannelChange,
                     privacyModeEnabled = privacyModeEnabled,
                     searchSuggestionsEnabled = searchSuggestionsEnabled,
                     customDownloadPath = downloadExportTreeUri ?: customDownloadPath,
@@ -887,10 +766,6 @@ fun SettingsScreen(
                     versionClickCount = versionClickCount,
                     versionClickThreshold = versionClickThreshold,
                     easterEggEnabled = easterEggEnabled,
-                    updateStatusText = updateStatusText,
-                    isCheckingUpdate = isCheckingUpdate,
-                    autoCheckUpdateEnabled = autoCheckUpdateEnabled,
-                    appUpdateChannel = appUpdateChannel,
                     privacyContentAuthenticationEnabled = privacyContentAuthenticationEnabled,
                     verificationLabel = buildVerificationLabel,
                     verificationSubtitle = buildVerificationState.summary,
@@ -1023,8 +898,6 @@ private fun MobileSettingsNavLayout(
     onVerificationClick: () -> Unit,
     onBuildSourceClick: () -> Unit,
     onBuildFingerprintClick: () -> Unit,
-    onCheckUpdateClick: () -> Unit,
-    onViewReleaseNotesClick: () -> Unit,
     onVersionClick: () -> Unit,
     onReplayOnboardingClick: () -> Unit,
     onTelegramClick: () -> Unit,
@@ -1048,8 +921,6 @@ private fun MobileSettingsNavLayout(
     onAnalyticsChange: (Boolean) -> Unit,
     onEnhancedDiagnosticLoggingChange: (Boolean) -> Unit,
     onEasterEggChange: (Boolean) -> Unit,
-    onAutoCheckUpdateChange: (Boolean) -> Unit,
-    onAppUpdateChannelChange: (SettingsManager.AppUpdateChannel) -> Unit,
     privacyModeEnabled: Boolean,
     searchSuggestionsEnabled: Boolean,
     privacyContentAuthenticationEnabled: Boolean,
@@ -1067,10 +938,6 @@ private fun MobileSettingsNavLayout(
     versionClickCount: Int,
     versionClickThreshold: Int,
     easterEggEnabled: Boolean,
-    updateStatusText: String,
-    isCheckingUpdate: Boolean,
-    autoCheckUpdateEnabled: Boolean,
-    appUpdateChannel: SettingsManager.AppUpdateChannel,
     verificationLabel: String,
     verificationSubtitle: String,
     buildSourceValue: String,
@@ -1142,8 +1009,6 @@ private fun MobileSettingsNavLayout(
         onVerificationClick = onVerificationClick,
         onBuildSourceClick = onBuildSourceClick,
         onBuildFingerprintClick = onBuildFingerprintClick,
-        onCheckUpdateClick = onCheckUpdateClick,
-        onViewReleaseNotesClick = onViewReleaseNotesClick,
         onVersionClick = onVersionClick,
         onReplayOnboardingClick = onReplayOnboardingClick,
         onTipsClick = onTipsClick,
@@ -1158,8 +1023,6 @@ private fun MobileSettingsNavLayout(
         onAnalyticsChange = onAnalyticsChange,
         onEnhancedDiagnosticLoggingChange = onEnhancedDiagnosticLoggingChange,
         onEasterEggChange = onEasterEggChange,
-        onAutoCheckUpdateChange = onAutoCheckUpdateChange,
-        onAppUpdateChannelChange = onAppUpdateChannelChange,
         onFeedSourcesChange = onFeedSourcesChange,
         onIncrementalTimelineRefreshChange = onIncrementalTimelineRefreshChange,
         onDynamicImagePreviewTextVisibleChange = onDynamicImagePreviewTextVisibleChange,
@@ -1186,10 +1049,6 @@ private fun MobileSettingsNavLayout(
         versionName = versionName,
         appIcon = appIcon,
         easterEggEnabled = easterEggEnabled,
-        updateStatusText = updateStatusText,
-        isCheckingUpdate = isCheckingUpdate,
-        autoCheckUpdateEnabled = autoCheckUpdateEnabled,
-        appUpdateChannel = appUpdateChannel,
         verificationLabel = verificationLabel,
         verificationSubtitle = verificationSubtitle,
         buildSourceValue = buildSourceValue,

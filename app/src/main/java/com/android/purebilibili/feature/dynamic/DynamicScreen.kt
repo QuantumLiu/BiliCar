@@ -557,7 +557,9 @@ fun DynamicScreen(
     }
 
     //  布局模式状态（侧边栏/横向）
-    val displayMode by viewModel.displayMode.collectAsStateWithLifecycle()
+    val savedDisplayMode by viewModel.displayMode.collectAsStateWithLifecycle()
+    val car = com.android.purebilibili.core.car.LocalTk400SafeArea.current
+    val displayMode = if (car) DynamicDisplayMode.HORIZONTAL else savedDisplayMode
     val sidebarLiveUsersVisible by viewModel.sidebarLiveUsersVisible.collectAsStateWithLifecycle()
     val upListVisible by remember(context) {
         com.android.purebilibili.core.store.home.DynamicSettingsStore.observeUpListVisible(context)
@@ -1531,10 +1533,11 @@ fun DynamicScreen(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
+                                .then(if (car) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
                         ) {
                             // 顶栏（下滑折叠，回顶复现）
                             BottomBarMatchedDockVisibility(
-                                visible = !shouldCollapseTopBar,
+                                visible = car || !shouldCollapseTopBar,
                                 edge = BottomBarMatchedDockEdge.TOP,
                                 modifier = Modifier.zIndex(1f),
                                 animateScale = false,
@@ -2035,7 +2038,9 @@ internal fun DynamicList(
         columns = if (feedLayoutMode == SettingsManager.DynamicFeedLayoutMode.LIST) {
             //  [新增] 列表模式：单列居中（对齐 BiliPai dynamicsWaterfallFlow 的列表布局）
             StaggeredGridCells.Fixed(1)
-        } else {
+                } else if (com.android.purebilibili.core.car.LocalTk400SafeArea.current) {
+                    StaggeredGridCells.Fixed(2)
+                } else {
             StaggeredGridCells.Adaptive(resolveDynamicTimelineMinColumnWidth())
         },
         state = listState,

@@ -37,7 +37,9 @@ internal fun rememberProfileAvatarEntranceScale(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     val canStart = pageActive && windowFocused && lifecycleState.isAtLeast(Lifecycle.State.STARTED)
-    val initialScale = entrance.sourceSize.value / PROFILE_EXPANDED_AVATAR_SIZE_DP
+    val avatarDp = if (com.android.purebilibili.core.car.LocalTk400SafeArea.current)
+        CAR_PROFILE_AVATAR_SIZE_DP else PROFILE_EXPANDED_AVATAR_SIZE_DP
+    val initialScale = entrance.sourceSize.value / avatarDp
     val scale = remember(entrance) { Animatable(if (entrance.played) 1f else initialScale) }
     val density = LocalDensity.current.density
     val latestRange = rememberUpdatedState(photoRangeProvider)

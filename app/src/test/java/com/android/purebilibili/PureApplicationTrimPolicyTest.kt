@@ -148,7 +148,7 @@ class PureApplicationTrimPolicyTest {
     @Test
     fun `large heaps cannot grow image cache beyond absolute budget`() {
         assertEquals(
-            64L * 1024 * 1024,
+            32L * 1024 * 1024,
             PureApplicationRuntimeConfig.resolveImageMemoryCacheMaxBytes(2048, false)
         )
         assertEquals(

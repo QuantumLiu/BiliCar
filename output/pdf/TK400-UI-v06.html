@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiliPai · 坦克 400 · V0.6 简版 UI 评审</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8fa;color:#17212d;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1280px;margin:auto;padding:clamp(12px,3vw,40px)}
+header,nav,.controls,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+header,figcaption{justify-content:space-between}
+h1,figure,p{margin:0}h1{font-size:clamp(20px,3vw,30px)}
+header span,footer{color:#556374;font-size:14px}
+nav{margin:24px 0 14px;gap:8px}
+button,select{font:inherit;background:white;border:1px solid #ccd3dc;color:inherit;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#1c2735;color:white;font-weight:600;border-color:#1c2735}
+button:hover,select:hover{border-color:#c1255b}
+svg{display:block;width:100%;background:black;border-radius:10px}
+figcaption{margin:12px 0 18px;align-items:baseline}
+strong{font-variant-numeric:tabular-nums}
+.controls{border-top:1px solid #d9dfe5;padding:16px 0}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input{width:20px;height:20px;accent-color:#ad2451;margin:0}
+footer{line-height:1.9}
+@media(max-width:640px){nav{display:grid;grid-template-columns:1fr 1fr}button{font-size:14px;padding:7px 4px}figcaption{font-size:15px}}
+#screen{position:relative}#targets button{position:absolute;background:transparent;border:0;min-height:0;padding:0}
+#targets button:focus-visible{outline:3px solid #ff759f;outline-offset:-3px}
+@media(max-width:520px){label{font-size:14px}select{max-width:calc(100vw - 76px);padding:6px;font-size:14px}}
+</style>
+<main>
+  <header><h1>BiliPai · 坦克 400　V0.6</h1><span>设计示意图　/　横屏交互对照　/　非运行截图</span></header>
+  <nav aria-label="页面对照">
+    <button data-view="welcome">横屏引导</button>
+    <button data-view="home">推荐首页</button>
+    <button data-view="open" aria-pressed="true">视频详情</button>
+    <button data-view="closed">全屏播放</button>
+    <button data-view="controls">轻触后</button>
+  </nav>
+  <figure>
+    <div id="screen">
+    <svg id="art" viewBox="0 0 2880 1080" role="img" aria-labelledby="caption">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#122e52"/><stop offset=".44" stop-color="#6989a0"/>
+          <stop offset=".66" stop-color="#ffb296"/><stop offset="1" stop-color="#304a61"/>
+        </linearGradient>
+        <linearGradient id="water" x2="0" y2="1"><stop stop-color="#6b99a9"/><stop offset="1" stop-color="#13283b"/></linearGradient>
+        <g id="ridge">
+          <rect width="1920" height="1080" fill="url(#sky)"/>
+          <circle cx="1420" cy="290" r="148" fill="#ffeece"/>
+          <path fill="#576a7d" d="M0 590L275 380 345 421 536 220 630 300 672 281 935 501 1060 418 1280 615 1640 310 1920 460V770H0Z"/>
+          <path fill="#ebdcdb" d="M355 410L536 220 630 300 672 281 832 414 675 343 612 386 534 288 482 375 458 351Z"/>
+          <path fill="#283f59" d="M0 370L255 507 377 485 542 620 968 697 1230 570 1320 593 1660 407 1920 243V760H0Z"/>
+          <path fill="url(#water)" d="M0 723H1920V1080H0Z"/>
+          <path fill="#172e42" d="M0 520L360 634 575 656 802 727 0 770ZM1920 418L1580 614 1170 723 1920 786Z"/>
+          <path fill="none" stroke="#fff0d4" stroke-width="5" opacity=".53" d="M1290 758h201m-243 24h292m-231 28h164m-80 13h140m-220 29h93m-35 28h222"/>
+          <path fill="#0e2131" d="M0 828L245 861 570 962 769 973 976 1080H0ZM1920 802L1580 935 1304 996 1210 1080H1920Z"/>
+          <g fill="#101e2e"><path d="M800 805h148l-28 22h-95Z"/><path d="M872 678v117h-61Z"/></g>
+          <path d="M880 708v87h48Z" fill="#f4d4b7"/>
+        </g>
+        <g id="film">
+          <use href="#ridge"/>
+          <path stroke="white" opacity=".85" stroke-width="5" fill="none" d="M55 125V55H125M1795 55H1865V125M55 955V1025H125M1795 1025H1865V955"/>
+          <g fill="white" font-size="55"><text x="100" y="135">十二月 · 清晨</text>
+            <text x="960" y="997" text-anchor="middle" id="subtitle">第一束光照亮了湖面</text></g>
+        </g>
+
+      </defs>
+      <rect width="144" height="1080" fill="#e6ebf1"/>
+      <g fill="#354151">
+        <path d="M35 123L72 87 109 123H99V150H79V132H65V150H45V123Z"/>
+        <path d="M44 243h23v23H44Zm33 0h23v23H77ZM44 276h23v23H44Zm33 0h23v23H77Z"/>
+        <path d="M46 419l26-23 26 23Zm0 185 26 23 26-23Z"/>
+        <text x="72" y="524" font-size="29" text-anchor="middle">25.0°</text>
+        <rect x="39" y="730" width="66" height="66" rx="18" fill="#2478bd"/>
+        <path d="M39 932l68-32-28 71-7-30Z" fill="#1883a2"/>
+      </g>
+      <g id="status">
+        <rect x="144" width="2736" height="100" fill="#f3f5f8"/>
+        <text x="203" y="66" fill="#303b4a" font-size="45">12:48　 4G</text>
+        <text x="2620" y="65" fill="#303b4a" font-size="36">车外 2°C</text>
+      </g>
+      <g id="preview"></g>
+    </svg>
+    <div id="targets"></div></div>
+    <figcaption id="caption" aria-live="polite"><strong id="size"></strong><span id="note"></span></figcaption>
+  </figure>
+  <div class="controls" id="options">
+    <label>界面大小<select id="zoom"><option>150%</option><option selected>180%</option><option>200%</option></select></label>
+    <label>窗口<select id="window"><option value="car">车机 2880 × 1080 · 160 dpi</option><option value="dense">高密度示例 2736 × 980 · 240 dpi</option></select></label>
+    <label><input id="right" type="checkbox">内容靠右</label>
+  </div>
+  <footer>默认展示 16:9 片源。点详情标题可查看全文，点箭头收起详情，再点画面唤出控制栏。<br>
+  仅演示本次调整。引导页展示首步，示例使用深色主题。车机版已关闭上游应用更新检查，当前安装包未配置 Firebase 项目。</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const rect = (x,y,w,h,color,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" rx="${r}"/>`
+const label = (x,y,s,title,c='white') => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}">${title}</text>`
+const pink='#ff759f', gray='#b8c3cf', dark='#101419'
+const topButtons = document.querySelectorAll('[data-view]')
+let view='open', full=false, timer
+const centered=(x,y,s,t,c='white')=>label(x,y,s,t,c).replace('<text','<text text-anchor="middle"')
+function home(w,h,scale){
+  const height=Math.min(56,120/scale), brand=w-24>=560, span=w-24-(brand?102:0)-48
+  const slot=Math.min(84,span/7), font=Math.min(17,(slot-8)/2,(height-8)*.55)
+  let art=rect(0,0,w,h,dark)
+  if(brand)art+=label(12,height/2+font*.43,font*1.2,'BiliPai',pink)
+  ;['推荐','热门','动态','收藏','搜索','设置','我的'].forEach((name,i)=>{
+    const x=i<4?12+(brand?102:0)+i*(slot+6):w-12-(7-i)*slot-(6-i)*6
+    if(i===0)art+=rect(x,4,slot,height-8,'#442732',12)
+    art+=centered(x+slot/2,height/2+font*.35,font,name,i? 'white':pink)
+  })
+  const col=(w-32)/3, thumb=col*9/16
+  const names=['清晨的湖面与第一束光','雪山背后的徒步路线','在山谷等待日落']
+  for(let i=0;i<6;i++){
+    const j=i%3, x=8+j*(col+8), y=height+6+Math.floor(i/3)*(thumb+100)
+    const crop=['0 0 1920 1080','70 90 1008 567','912 44 1008 567'][(i+Math.floor(i/3))%3]
+    art+=`<svg x="${x}" y="${y}" width="${col}" height="${thumb}" viewBox="${crop}" overflow="hidden"><use href="#ridge"/></svg>`
+    art+=label(x+2,y+thumb+23,15,names[j])+label(x+2,y+thumb+51,13,['旅行手记','山川纪事','取景日记'][j],gray)
+    art+=label(x+2,y+thumb+74,12,'播放 4.6 万　·　16:20',gray)
+  }
+  return art
+}
+function welcome(w,h){
+  let art=rect(0,0,w,h,'#121720')
+  const y=h/2-143,width=w-512
+  art+=label(20,y+26,23,'欢迎使用 BiliPai')
+  ;['外观风格','深浅与配色','首页与底栏'].forEach((name,i)=>{
+    if(!i)art+=rect(20,y+47,width,46,'#442732',12)
+    art+=label(36,y+77+i*54,17,(i+1)+'    '+name,i?'white':pink)
+  })
+  art+=rect(20,y+209,width,45,pink,22)+centered(20+width/2,y+238,16,'继续',dark)+label(34,y+290,15,'跳过',pink)
+  for (let i=0;i<2;i++){
+    const x=w-460+i*230, t=h/2-175
+    art+=rect(x,t,186,310,i?'#283345':'#713a51',24)+rect(x+4,t+4,178,302,'#171d28',21)
+    art+=label(x+14,t+40,17,'BiliPai',i?'#a8d4ff':pink)
+    for (let j=0;j<3;j++){
+      const a=t+60+j*72
+      art+=rect(x+13,a,72,50,i?'#42516c':'#53414c',i?16:7)
+      art+=rect(x+94,a+8,74,8,'#8190a5',4)+rect(x+94,a+29,55,6,'#414d63',3)
+    }
+    art+=rect(x+32,t+268,122,24,i?'#30415b':'#443444',12)
+    art+=centered(x+93,t+340,16,i?'Material 3':'✓  Miuix',i?'white':pink)
+  }
+  return art
+}
+function handle(x,y,s,open){
+  return `<g transform="translate(${x} ${y}) scale(${s})">`+rect(-12,-20,24,40,open?'#242a32':'#101419aa',12)+
+    `<path transform="scale(${open?-1:1} 1)" d="M-3 -6.4 L3 0 -3 6.4" stroke="${pink}" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>`
+}
+function details(h){
+  const offset=full?48:0
+  let art=rect(0,0,400,h,dark)+handle(20,h/2,1,true)
+  const title=['穿过雪山与湖泊的冬日旅行手记','沿着山间小路，寻找清晨第一束光','从日出到日落，记录山谷里的四季','风景与生活']
+  if(!full)title.splice(1,3,'沿着山间小路，寻找清晨第一束…')
+  title.forEach((line,i)=>art+=label(44,33+24*i,18,line))
+  art+=label(44,94+offset,17,'46108 次播放　·　378 条评论',gray)+label(44,142+offset,18,'旅行手记',pink)
+  for (const [x,y,w,t] of [[326,111,60,'关注'],[44,171,60,'点赞'],[114,171,60,'收藏'],[184,171,96,'稍后再看'],[308,231,78,'写评论']]){
+    art+=rect(x,y+offset,w,48,'#29313c',14)+label(x+12,y+offset+31,18,t)
+  }
+  art+=label(44,262+offset,20,'评论')
+  for(let i=0;i<2;i++){
+    const y=291+offset+177*i
+    art+=rect(44,y,342,165,'#181e26',14)+label(60,y+33,17,i?'北方的风':'松间客',gray)+label(60,y+71,19,i?'天空的颜色真漂亮。':'雪山和湖面都拍进去了。')
+      +rect(60,y+98,83,48,'#29313c',14)+label(72,y+129,18,'赞 40')+rect(155,y+98,60,48,'#29313c',14)+label(167,y+129,18,'回复')
+  }
+  return art
+}
+function render(){
+  clearTimeout(timer)
+  const dense=$('window').value==='dense', H=dense?980:1080
+  const scale=(dense?1.5:1)*parseInt($('zoom').value,10)/100, panel=Math.min(scale,2)
+  const open=view==='open', rail=open?panel*400:0
+  const w=Math.round(H*(open ? 0.8 : 1)*16/9), h=open?Math.round(w*9/16):H
+  const x=$('right').checked?2880-w-rail:144, y=(H-h)/2
+  $('art').setAttribute('viewBox',dense?'144 0 2736 980':'0 0 2880 1080')
+  $('status').style.display='none'
+  $('subtitle').setAttribute('y',view==='controls'?'860':'997')
+  $('targets').replaceChildren()
+  function target(action,left,top,width,height,cb){
+    const b=document.createElement('button')
+    b.setAttribute('aria-label',action)
+    const k=100/(dense?2736:2880)
+    Object.assign(b.style,{left:(left-(dense?144:0))*k+'%',top:top*100/H+'%',width:width*k+'%',height:height*100/H+'%'})
+    b.onclick=cb
+    $('targets').appendChild(b)
+  }
+  topButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))
+  const canvas=(left,width,density,body)=>`<svg x="${left}" width="${width}" height="${H}" overflow="hidden"><g transform="scale(${density})">${body}</g></svg>`
+  let art=''
+  if(view==='home'){
+    art=canvas(x,w,scale,home(w/scale,H/scale,scale))
+    target('打开第一条视频',x+8*scale,(Math.min(56,120/scale)+6)*scale,(w-32*scale)/3,(w-32*scale)*3/16,()=>go('open'))
+  }else if(view==='welcome'){
+    art=canvas(x,w,panel,welcome(w/panel,H/panel))
+  }else{
+    art=`<use href="#film" transform="translate(${x} ${y}) scale(${w/1920} ${h/1080})"/>`
+    if(open){
+      art+=canvas(x+w,rail,panel,details(H/panel))
+      target('收起详情和评论',x+w,H/2-26*panel,40*panel,52*panel,()=>go('closed'))
+      target(full?'收起标题':'展开标题',x+w+44*panel,14*panel,342*panel,(full?96:48)*panel,()=>{full=!full;render()})
+    }else{
+      const visible=view==='controls'
+      target(visible?'隐藏播放控件':'唤出播放控件',x,0,w,H,()=>go(visible?'closed':'controls'))
+      if(visible){
+        art+=rect(x,H-160,w,160,'#09111bec')+rect(x+48,H-135,w-96,7,'#9da5ae',4)+rect(x+48,H-135,w*.22,7,'#93c7ff',4)
+        art+=label(x+56,H-50,48,'Ⅱ')+label(x+190,H-50,32,'03:35 / 16:20')+label(x+w-396,H-50,36,'1080P　　　 1.0X')
+        art+=handle(x+w-20*scale,H/2,scale,false)
+        target('展开详情和评论',x+w-40*scale,H/2-26*scale,40*scale,52*scale,()=>go('open'))
+        timer=setTimeout(()=>go('closed'),4000)
+      }
+    }
+  }
+  $('preview').innerHTML=art
+  $('size').textContent=({home:'首页',welcome:'首次引导',open:'视频',controls:'播放控件',closed:'全屏'})[view]+' '+w+' × '+h+(rail?'　详情宽 '+rail+' px':'')
+  $('note').textContent=({welcome:'左侧选择步骤，右侧选项独立滚动。',home:'七个入口同排，点首张卡片进入详情。',open:full?'再次点击标题收起全文。':'标题最多两行。收起箭头位于详情栏内。',closed:'轻触画面可唤出播放控件和展开箭头。',controls:'点右侧小箭头回到详情。示意控件在 4 秒后隐藏。'})[view]
+}
+function go(next){view=next;full=false;render()}
+topButtons.forEach(b=>b.onclick=()=>go(b.dataset.view))
+$('options').onchange=render
+render()
+</script>
+</html>

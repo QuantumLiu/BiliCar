@@ -8,7 +8,7 @@ package com.android.purebilibili.core.store
 internal fun resolvePlaybackCompletionBehaviorSyncSource(
     memoryCacheValue: Int?,
     sharedPreferencesValue: Int?,
-    defaultValue: Int = PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC.value,
+    defaultValue: Int = PlaybackCompletionBehavior.STOP_AFTER_CURRENT.value,
 ): PlaybackCompletionBehavior {
     val raw = memoryCacheValue ?: sharedPreferencesValue ?: defaultValue
     return PlaybackCompletionBehavior.fromValue(raw)

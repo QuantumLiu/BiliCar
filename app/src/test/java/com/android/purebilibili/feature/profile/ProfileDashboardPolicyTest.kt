@@ -15,7 +15,6 @@ class ProfileDashboardPolicyTest {
     fun dashboardShortcutOrder_matchesPersonalCenterInformationHierarchy() {
         assertEquals(
             listOf(
-                ProfileDashboardShortcut.DOWNLOAD,
                 ProfileDashboardShortcut.HISTORY,
                 ProfileDashboardShortcut.SUBSCRIPTION,
                 ProfileDashboardShortcut.WATCH_LATER,

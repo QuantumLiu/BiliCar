@@ -638,6 +638,7 @@ internal fun HomeCategoryPageContent(
             preferLowQualityCover = preferLowQualityCover,
             coverRequestSpec = coverRequestSpec,
             compactStatsOnCover = compactStatsOnCover || cardLayout.compactStatsOnCover,
+            carFeed = cardLayout.carFeed,
             showCoverGlassBadges = showCoverGlassBadges,
             showInfoGlassBadges = showInfoGlassBadges,
             badgeEffectMode = badgeEffectMode,

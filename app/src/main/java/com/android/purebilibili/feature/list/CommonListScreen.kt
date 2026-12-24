@@ -136,7 +136,6 @@ import com.android.purebilibili.core.ui.components.AppText
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -571,7 +570,8 @@ fun CommonListScreen(
         }
     }
     // 通用列表页（历史/收藏/最近点赞）使用独立的折叠开关，与首页顶栏折叠解耦
-    val supportsCollapsibleCommonListHeader = (
+    val car = com.android.purebilibili.core.car.LocalTk400SafeArea.current
+    val supportsCollapsibleCommonListHeader = !car && (
         historyViewModel != null ||
             favoriteViewModel != null ||
             likedVideosViewModel != null ||
@@ -1076,7 +1076,7 @@ fun CommonListScreen(
         headerBlurEnabled = isHeaderBlurEnabled,
         globalWallpaperVisible = globalWallpaperVisible
     )
-    val headerBackgroundColor = resolveGlobalWallpaperChromeColor(
+    val headerBackgroundColor = if (car) AppSurfaceTokens.background().copy(alpha = 1f) else resolveGlobalWallpaperChromeColor(
         requestedColor = AppSurfaceTokens.groupedListContainer().copy(
             alpha = if (isHeaderBlurEnabled) headerBackgroundAlpha else 1f
         ),
@@ -1677,8 +1677,9 @@ fun CommonListScreen(
                 modifier = Modifier
                     .zIndex(1f)
                     .align(Alignment.TopCenter)
+                    .then(if (car) Modifier.background(headerBackgroundColor) else Modifier)
                     .graphicsLayer {
-                        translationY = if (supportsCollapsibleCommonListHeader) 0f else commonListHeaderOffsetPxState.floatValue
+                        translationY = if (car || supportsCollapsibleCommonListHeader) 0f else commonListHeaderOffsetPxState.floatValue
                     }
                     .then(topBarBackgroundModifier)
                     .onGloballyPositioned { coordinates ->
@@ -1944,30 +1945,6 @@ fun CommonListScreen(
                                     }
                                 }
 
-                                if (seasonSeriesDetailViewModel?.canBatchDownloadCollection == true &&
-                                    !isBatchActionMode
-                                ) {
-                                    val hasDownloadableVideos = remember(state.items) {
-                                        state.items.any { it.supportsBatchVideoDownload() }
-                                    }
-                                    AppIconButton(
-                                        enabled = hasDownloadableVideos && !isFavoriteDetailBusy,
-                                        onClick = {
-                                            val resolvedTitle = seasonSeriesDetailViewModel.collectionGroupTitle.ifBlank { state.title }
-                                            launchCommonListBatchDownload(
-                                                items = state.items,
-                                                dialogTitle = resolvedTitle,
-                                                groupKeyOverride = seasonSeriesDetailViewModel.collectionGroupKey,
-                                                groupTitleOverride = resolvedTitle,
-                                            )
-                                        },
-                                    ) {
-                                        AppIcon(
-                                            imageVector = Icons.Outlined.Download,
-                                            contentDescription = stringResource(R.string.pm_lst_batch_cache),
-                                        )
-                                    }
-                                }
 
                                 if (seasonSeriesDetailViewModel?.canSortFavoriteFolder == true &&
                                     !isBatchActionMode
@@ -2052,16 +2029,6 @@ fun CommonListScreen(
                                                     label = stringResource(R.string.pm_aud_unlike),
                                                     enabled = state.items.isNotEmpty() && !isManagingLikes,
                                                     onClick = { selectedLikedKeys = emptySet(); likedBatchRemove = true; isLikedBatchMode = true },
-                                                ),
-                                                AppWindowAction(
-                                                    label = stringResource(R.string.pm_lst_batch_cache),
-                                                    enabled = !state.isLoading && !isManagingLikes && state.items.any { it.supportsBatchVideoDownload() },
-                                                    onClick = {
-                                                        launchCommonListBatchDownload(
-                                                            items = state.items,
-                                                            dialogTitle = context.getString(R.string.pm_lst_liked_videos),
-                                                        )
-                                                    },
                                                 ),
                                                 AppWindowAction(
                                                     label = stringResource(R.string.common_refresh),
@@ -4714,11 +4681,6 @@ private fun HistoryTopBarActions(
                     label = resolveHistoryPauseActionLabel(isHistoryPaused),
                     enabled = !isManagementBusy,
                     onClick = onToggleHistoryPause,
-                ),
-                AppWindowAction(
-                    label = "批量缓存最近视频",
-                    enabled = !isManagementBusy && hasBatchDownloadableItems,
-                    onClick = onBatchDownload,
                 ),
                 AppWindowAction(
                     label = "删除已看记录",

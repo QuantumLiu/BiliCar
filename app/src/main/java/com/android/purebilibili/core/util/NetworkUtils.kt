@@ -66,7 +66,7 @@ object NetworkUtils {
         val prefs = context.getSharedPreferences("quality_settings", Context.MODE_PRIVATE)
 
         val quality = if (isOnWifi) {
-            prefs.getInt("wifi_quality", 80)  // 默认 WiFi=1080P
+            prefs.getInt("wifi_quality", 64)  // 720P
         } else {
             prefs.getInt("mobile_quality", 64)  // 默认流量=720P
         }

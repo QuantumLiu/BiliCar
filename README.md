@@ -1,20 +1,25 @@
-<div align="center">
+<img src="docs/images/bilicar.svg" width="76" alt="BiliCar" />
 
-<img src="docs/images/233娘.jpeg" height="96" alt="BiliPai" />
+# BiliCar
 
-# BiliPai
+**面向宽屏 Android 车机的第三方哔哩哔哩客户端**，基于 [BiliPai](https://github.com/jay3-yy/BiliPai) 开发。当前适配重点是坦克 400 的 Coffee OS 2 横屏中控，参考设备运行 Android 9，分辨率为 2880 × 1080。请在停车后使用视频功能。
 
-**原生、纯净、可扩展的第三方 BiliBili Android 客户端**
+[English](README_EN.md) · [车机验收清单](docs/TK400-VALIDATION.md) · [V0.8 中文交互评审稿](output/pdf/TK400-UI-v08.html)（下载仓库后用浏览器打开，属于设计示意）
 
-[简体中文](README.md) · [English](README_EN.md)
+## 宽屏布局
 
-<img src="https://img.shields.io/badge/Source-0.15.1%20%28693%29-007AFF?style=flat-square" alt="Source 0.15.1 (693)" />
-<img src="https://img.shields.io/badge/Android-8.0%2B-34C759?style=flat-square" alt="Android 8.0+" />
-<img src="https://img.shields.io/badge/License-GPLv3-FF3B30?style=flat-square" alt="GPLv3" />
+- 浏览时将 16∶9 内容区靠左或靠右放置，超宽屏另一侧保留黑色区域。可在设置中切换位置和 150%、180%、200% 三档缩放，默认 180%。
+- 推荐、热门、动态、收藏共用顶部导航。热门分类固定在导航下方，动态关注列表横排。视频详情可以收起，展开入口随播放控件显示。
+- 首次使用时可滚动阅读协议。当前车机调试包未配置 Firebase 项目，已关闭上游应用更新检查。登录、推荐和播放等功能仍需访问哔哩哔哩相关服务。
 
-[下载](#下载与安装) · [Wiki](https://github.com/jay3-yy/BiliPai/wiki) · [Telegram 频道](https://t.me/bilipai666) · [Telegram 交流群](https://t.me/bilipai888/1)
+## 获取与构建
 
-</div>
+当前版本为 `0.15.1-tk400.8`（697）。使用 JDK 17 和项目要求的 Android SDK，在仓库根目录运行 `./gradlew :app:assembleDebug`，Windows 使用 `gradlew.bat :app:assembleDebug`。在 `app/build/outputs/apk/debug/` 中查找 arm64-v8a 调试包。覆盖安装需要相同包名和签名。仓库不包含调试密钥或本地 APK。
+
+本分支沿用上游的 GPLv3 许可，感谢原作者和贡献者。下文保留上游项目介绍，其中下载、更新、支持渠道和截图均属于原版 BiliPai，车机版以本节和验收清单为准。
+
+<details>
+<summary>展开上游 BiliPai 说明</summary>
 
 基于 Kotlin 与 Jetpack Compose 打造，支持视频、番剧、直播、动态、消息与离线缓存，适配手机、平板与折叠屏。
 
@@ -137,3 +142,5 @@ Miuix 依赖从 GitHub Packages 获取，需在本机 `~/.gradle/gradle.properti
 <sub>源码版本 0.15.1（693） · 更新于 2026-12-23 · Made by [YangY](https://x.com/YangY_0x00)</sub>
 
 </div>
+
+</details>

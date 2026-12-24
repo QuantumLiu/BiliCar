@@ -95,6 +95,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import com.android.purebilibili.core.car.LocalTk400SafeArea
+import com.android.purebilibili.core.car.carPanelDensity
 import com.android.purebilibili.R
 import com.android.purebilibili.core.store.SettingsManager
 import com.android.purebilibili.core.theme.AppUiStyle
@@ -401,6 +404,148 @@ private fun FirstLaunchSetupContent(
     val stepIndex = pagerState.currentPage.coerceIn(0, steps.lastIndex)
     val hasPrevious = stepIndex > 0
     val hasNext = stepIndex < steps.lastIndex
+
+    val pages: @Composable (Modifier) -> Unit = { pagerModifier ->
+        AppHorizontalPager(
+            state = pagerState,
+            key = { page -> steps[page].name },
+            modifier = pagerModifier,
+        ) { page ->
+            val pageVisualWorkActive = remember(pagerState, page) {
+                derivedStateOf {
+                    pagerState.settledPage == page && !pagerState.isScrollInProgress
+                }
+            }
+            CompositionLocalProvider(
+                LocalVisualWorkAllowed provides (LocalVisualWorkAllowed.current && pageVisualWorkActive.value),
+            ) {
+                when (steps[page]) {
+                    FirstLaunchSetupStep.THEME_STYLE -> MinimalThemePickerStage(
+                        selectedStyle = draft.uiStyle,
+                        onSelectStyle = { style ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectUiStyle(style)
+                        },
+                        darkTheme = darkTheme,
+                        reduceMotion = reduceMotion,
+                    )
+
+                    FirstLaunchSetupStep.APPEARANCE_COLOR -> AppearanceColorStage(
+                        themeMode = draft.themeMode,
+                        dynamicColor = draft.dynamicColor,
+                        themeColorIndex = draft.themeColorIndex,
+                        offerDynamicColor = shouldOfferDynamicColorOption(sdkInt),
+                        reduceMotion = reduceMotion,
+                        onSelectThemeMode = { mode ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectThemeMode(mode)
+                        },
+                        onToggleDynamicColor = { enabled ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onToggleDynamicColor(enabled)
+                        },
+                        onSelectThemeColorIndex = { idx ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectThemeColorIndex(idx)
+                        },
+                    )
+
+                    FirstLaunchSetupStep.LIQUID_GLASS -> MinimalLiquidGlassStage(
+                        liquidGlassEnabled = draft.liquidGlassEnabled,
+                        onSelectLiquidGlass = { enabled ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectLiquidGlass(enabled)
+                        },
+                        darkTheme = darkTheme,
+                        reduceMotion = reduceMotion,
+                    )
+
+                    FirstLaunchSetupStep.HOME_LAYOUT -> HomeLayoutStage(
+                        displayMode = draft.displayMode,
+                        bottomBarFloating = draft.bottomBarFloating,
+                        bottomBarLabelMode = draft.bottomBarLabelMode,
+                        darkTheme = darkTheme,
+                        reduceMotion = reduceMotion,
+                        onSelectDisplayMode = { mode ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectDisplayMode(mode)
+                        },
+                        onToggleBottomBarFloating = { floating ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onToggleBottomBarFloating(floating)
+                        },
+                        onSelectBottomBarLabelMode = { mode ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectBottomBarLabelMode(mode)
+                        },
+                    )
+                }
+            }
+        }
+    }
+    if (LocalTk400SafeArea.current) {
+        CompositionLocalProvider(LocalDensity provides carPanelDensity()) {
+            Row(
+                Modifier.fillMaxSize().background(AppSurfaceTokens.background())
+                    .windowInsetsPadding(WindowInsets.safeDrawing).padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AppText(stringResource(R.string.onboarding_welcome_title),
+                        style = MaterialTheme.typography.headlineSmall, color = AppContentColors.primaryText())
+                    steps.forEachIndexed { index, step ->
+                        val title = stringResource(when (step) {
+                            FirstLaunchSetupStep.THEME_STYLE -> R.string.w15_ob_step_style
+                            FirstLaunchSetupStep.APPEARANCE_COLOR -> R.string.w15_ob_step_color
+                            FirstLaunchSetupStep.LIQUID_GLASS -> R.string.w15_ob_step_glass
+                            FirstLaunchSetupStep.HOME_LAYOUT -> R.string.w15_ob_step_home
+                        })
+                        val active = stepIndex == index
+                        val tint = AppContentColors.accent()
+                        AppText(
+                            "${index + 1}    $title",
+                            modifier = Modifier.fillMaxWidth()
+                                .background(if (active) tint.copy(alpha = 0.14f) else Color.Transparent,
+                                    RoundedCornerShape(12.dp))
+                                .clickable(enabled = !isSaving) { onSelectStepIndex(index) }
+                                .padding(horizontal = 16.dp, vertical = 11.dp),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (active) tint else AppContentColors.primaryText(),
+                        )
+                    }
+                    AppButton(onClick = onNextOrFinish, enabled = !isSaving, modifier = Modifier.fillMaxWidth()) {
+                        AppText(stringResource(when {
+                            hasNext -> R.string.w15_continue
+                            isReplay -> R.string.w15_ob_apply_changes
+                            else -> R.string.w15_ob_get_started
+                        }))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        if (hasPrevious) AppTextButton(onClick = onPreviousStep, enabled = !isSaving) {
+                            AppText(stringResource(R.string.w15_ob_prev_step))
+                        }
+                        if (!hasNext && onFinishAndLogin != null) {
+                            AppTextButton(onClick = onFinishAndLogin, enabled = !isSaving) {
+                                AppText(stringResource(R.string.w15_ob_finish_and_login))
+                            }
+                        } else {
+                            val exit = onCloseReplay ?: onSkip
+                            if (exit != null) AppTextButton(onClick = exit, enabled = !isSaving) {
+                                AppText(stringResource(if (isReplay) R.string.w15_close else R.string.w15_skip))
+                            }
+                        }
+                    }
+                }
+                // Each existing step owns its vertical scroll; swiping still changes pages.
+                pages(Modifier.width(460.dp).fillMaxSize())
+            }
+        }
+        return
+    }
     val standardFloatSpec: FiniteAnimationSpec<Float> = if (reduceMotion) snap() else AppMotionTokens.standardSpec()
     val emphasizedFloatSpec: FiniteAnimationSpec<Float> = if (reduceMotion) snap() else AppMotionTokens.emphasizedSpec()
     val expressiveFloatSpec: FiniteAnimationSpec<Float> = if (reduceMotion) snap() else AppMotionTokens.expressiveSpec()
@@ -594,86 +739,7 @@ private fun FirstLaunchSetupContent(
                 }
             }
 
-            // 中央可横向滑动的主舞台（同步门控非活跃页的装饰动画）
-            AppHorizontalPager(
-                state = pagerState,
-                key = { page -> steps[page].name },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .widthIn(max = 520.dp),
-            ) { page ->
-                val pageVisualWorkActive = remember(pagerState, page) {
-                    derivedStateOf {
-                        pagerState.settledPage == page && !pagerState.isScrollInProgress
-                    }
-                }
-                CompositionLocalProvider(
-                    LocalVisualWorkAllowed provides (LocalVisualWorkAllowed.current && pageVisualWorkActive.value),
-                ) {
-                    when (steps[page]) {
-                        FirstLaunchSetupStep.THEME_STYLE -> MinimalThemePickerStage(
-                            selectedStyle = draft.uiStyle,
-                            onSelectStyle = { style ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelectUiStyle(style)
-                            },
-                            darkTheme = darkTheme,
-                            reduceMotion = reduceMotion,
-                        )
-
-                        FirstLaunchSetupStep.APPEARANCE_COLOR -> AppearanceColorStage(
-                            themeMode = draft.themeMode,
-                            dynamicColor = draft.dynamicColor,
-                            themeColorIndex = draft.themeColorIndex,
-                            offerDynamicColor = shouldOfferDynamicColorOption(sdkInt),
-                            reduceMotion = reduceMotion,
-                            onSelectThemeMode = { mode ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelectThemeMode(mode)
-                            },
-                            onToggleDynamicColor = { enabled ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onToggleDynamicColor(enabled)
-                            },
-                            onSelectThemeColorIndex = { idx ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelectThemeColorIndex(idx)
-                            },
-                        )
-
-                        FirstLaunchSetupStep.LIQUID_GLASS -> MinimalLiquidGlassStage(
-                            liquidGlassEnabled = draft.liquidGlassEnabled,
-                            onSelectLiquidGlass = { enabled ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelectLiquidGlass(enabled)
-                            },
-                            darkTheme = darkTheme,
-                            reduceMotion = reduceMotion,
-                        )
-
-                        FirstLaunchSetupStep.HOME_LAYOUT -> HomeLayoutStage(
-                            displayMode = draft.displayMode,
-                            bottomBarFloating = draft.bottomBarFloating,
-                            bottomBarLabelMode = draft.bottomBarLabelMode,
-                            darkTheme = darkTheme,
-                            reduceMotion = reduceMotion,
-                            onSelectDisplayMode = { mode ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelectDisplayMode(mode)
-                            },
-                            onToggleBottomBarFloating = { floating ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onToggleBottomBarFloating(floating)
-                            },
-                            onSelectBottomBarLabelMode = { mode ->
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelectBottomBarLabelMode(mode)
-                            },
-                        )
-                    }
-                }
-            }
+            pages(Modifier.weight(1f).fillMaxWidth().widthIn(max = 520.dp))
 
             // 可点击胶囊进度指示器
             if (steps.size > 1) {

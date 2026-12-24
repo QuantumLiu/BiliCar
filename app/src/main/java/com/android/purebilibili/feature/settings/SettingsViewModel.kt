@@ -799,21 +799,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 it.copy(loadState = SettingsDiagnosticsLoadState.LOADING)
             }
             try {
-                val (installedApkSha256, releaseEvidence) = coroutineScope {
-                    val digest = async { calculateInstalledApkSha256(context) }
-                    val release = async {
-                        AppUpdateChecker
-                            .check(
-                                currentVersion = com.android.purebilibili.BuildConfig.VERSION_NAME,
-                                currentVersionCode = com.android.purebilibili.BuildConfig.VERSION_CODE
-                            )
-                            .getOrNull()
-                    }
-                    digest.await() to release.await()
-                }
+                // The car build has no upstream release to compare against.
+                val installedApkSha256 = calculateInstalledApkSha256(context)
                 _diagnosticsState.value = DiagnosticsState(
                     installedApkSha256 = installedApkSha256,
-                    currentReleaseEvidence = releaseEvidence,
                     loadState = SettingsDiagnosticsLoadState.LOADED,
                 )
             } catch (error: CancellationException) {

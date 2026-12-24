@@ -1063,7 +1063,7 @@ internal object SettingsShareRegistry {
             if (appliedKeys == null || key.name in appliedKeys) preferences[key] ?: default else null
 
         context.getSharedPreferences("quality_settings", Context.MODE_PRIVATE).edit().apply {
-            imported(KEY_WIFI_QUALITY, 80)?.let { putInt("wifi_quality", it) }
+            imported(KEY_WIFI_QUALITY, 64)?.let { putInt("wifi_quality", it) }
             imported(KEY_MOBILE_QUALITY, 64)?.let { putInt("mobile_quality", it) }
             imported(KEY_VIDEO_CODEC, "hev1")?.let { putString("video_codec", it) }
             imported(KEY_VIDEO_SECOND_CODEC, "avc1")?.let { putString("video_second_codec", it) }
@@ -1074,8 +1074,8 @@ internal object SettingsShareRegistry {
         }.apply()
         context.getSharedPreferences("mini_player", Context.MODE_PRIVATE).edit().apply {
             imported(KEY_MINI_PLAYER_MODE, MiniPlayerMode.OFF.value)?.let { putInt("mode", it) }
-            imported(KEY_STOP_PLAYBACK_ON_EXIT, true)?.let { putBoolean("stop_playback_on_exit", it) }
-            imported(KEY_BACKGROUND_PLAYBACK_ENABLED, false)?.let { putBoolean("background_playback_enabled", it) }
+            imported(KEY_STOP_PLAYBACK_ON_EXIT, false)?.let { putBoolean("stop_playback_on_exit", it) }
+            imported(KEY_BACKGROUND_PLAYBACK_ENABLED, true)?.let { putBoolean("background_playback_enabled", it) }
             imported(KEY_LOUDNESS_NORMALIZATION_ENABLED, false)?.let { putBoolean(KEY_LOUDNESS_NORMALIZATION_ENABLED.name, it) }
             imported(KEY_SLEEP_TIMER_FADE_OUT_ENABLED, true)?.let { putBoolean(KEY_SLEEP_TIMER_FADE_OUT_ENABLED.name, it) }
             imported(KEY_SLEEP_TIMER_FADE_DURATION_SEC, SLEEP_TIMER_FADE_DURATION_DEFAULT_SEC)?.let {
@@ -1087,7 +1087,7 @@ internal object SettingsShareRegistry {
             imported(KEY_AUDIO_MODE_AUTO_PIP_ENABLED, false)?.let { putBoolean("audio_mode_auto_pip_enabled", it) }
         }.apply()
         context.getSharedPreferences("auto_play_cache", Context.MODE_PRIVATE).edit().apply {
-            imported(KEY_AUTO_PLAY, true)?.let { putBoolean("auto_play_enabled", it) }
+            imported(KEY_AUTO_PLAY, false)?.let { putBoolean("auto_play_enabled", it) }
             imported(KEY_EXTERNAL_PLAYLIST_AUTO_CONTINUE, true)?.let { putBoolean(CACHE_KEY_EXTERNAL_PLAYLIST_AUTO_CONTINUE, it) }
             imported(KEY_SPACE_COLLECTION_CONTINUE_TO_UPLOADS, false)?.let { putBoolean(CACHE_KEY_SPACE_COLLECTION_CONTINUE_TO_UPLOADS, it) }
             imported(KEY_CLICK_TO_PLAY, true)?.let { putBoolean("click_to_play_enabled", it) }
@@ -1121,7 +1121,7 @@ internal object SettingsShareRegistry {
             context.getSharedPreferences("comment_settings", Context.MODE_PRIVATE).edit().putInt("default_sort_mode", it).apply()
         }
         context.getSharedPreferences("theme_cache", Context.MODE_PRIVATE).edit().apply {
-            imported(KEY_THEME_MODE, AppThemeMode.FOLLOW_SYSTEM.value)?.let { putInt("theme_mode", it) }
+            imported(KEY_THEME_MODE, AppThemeMode.DARK.value)?.let { putInt("theme_mode", it) }
             imported(KEY_DARK_THEME_STYLE, DarkThemeStyle.DEFAULT.value)?.let { putInt("dark_theme_style", it) }
             imported(KEY_DARK_SCHEDULE_ENABLED, false)?.let { putBoolean("dark_theme_schedule_enabled", it) }
             imported(KEY_DARK_SCHEDULE_START, 22 * 60)?.let { putInt("dark_theme_schedule_start_minute", it) }

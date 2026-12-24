@@ -83,6 +83,8 @@ internal fun resolveMuxerSampleBufferSize(
  * - 持久化存储下载状态
  */
 object DownloadManager {
+    // Keep the upstream API for callers that also observe online playback state.
+    internal const val OFFLINE_ENABLED = false
     
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
     private val client by lazy {
@@ -155,6 +157,11 @@ object DownloadManager {
      * 初始化（在 Application 中调用）
      */
     suspend fun init(context: Context) {
+        if (!OFFLINE_ENABLED) {
+            _isInitialized.value = true
+            initializationReady.complete(Unit)
+            return
+        }
         initializationMutex.withLock {
             if (!initializationReady.isCompleted) {
                 withContext(Dispatchers.IO + NonCancellable) {
@@ -189,6 +196,7 @@ object DownloadManager {
 
     /** Application owns this process-lifetime settings collection. */
     suspend fun observeDownloadPath(context: Context) {
+        if (!OFFLINE_ENABLED) return
         initializationReady.await()
         withContext(Dispatchers.IO) {
             com.android.purebilibili.core.store.SettingsManager.getDownloadPath(context)
@@ -356,6 +364,7 @@ object DownloadManager {
      * 添加下载任务
      */
     suspend fun addTask(task: DownloadTask): Boolean {
+        if (!OFFLINE_ENABLED) return false
         val telemetry = DownloadTelemetry()
         initializationReady.await()
         return withTaskControl {
@@ -381,7 +390,7 @@ object DownloadManager {
      * @return (成功入队数, 已存在跳过数)
      */
     suspend fun addTasks(tasks: List<DownloadTask>): Pair<Int, Int> {
-        if (tasks.isEmpty()) return 0 to 0
+        if (!OFFLINE_ENABLED || tasks.isEmpty()) return 0 to 0
         val telemetry = DownloadTelemetry()
         initializationReady.await()
         return withTaskControl {

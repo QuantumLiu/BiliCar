@@ -978,7 +978,7 @@ class PureApplication : Application(), SingletonImageLoader.Factory, ComponentCa
     private fun applyThemePreference() {
         // 同步读取保存的主题设置（必须同步，因为 Splash Screen 马上就会显示）
         val prefs = getSharedPreferences("theme_cache", Context.MODE_PRIVATE)
-        val themeModeValue = prefs.getInt("theme_mode", 0)  // 0 = FOLLOW_SYSTEM
+        val themeModeValue = prefs.getInt("theme_mode", 2)  // DARK
         val appLanguage = SettingsManager.getAppLanguageSync(this)
         val themeMode = resolveThemeModePreference(themeModeValue)
         

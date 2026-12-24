@@ -476,7 +476,12 @@ fun calculateWindowSizeClass(
         min(currentDisplayMaximumMetrics.widthDp, currentDisplayMaximumMetrics.heightDp).toInt()
     )
     
-    val (widthSizeClass, heightSizeClass) = resolveScaledWindowSizeClasses(
+    val (widthSizeClass, heightSizeClass) = if (
+        com.android.purebilibili.core.car.LocalCarDisplay.current != null &&
+        configuration.screenWidthDp < metrics.widthDp - 1f
+    ) {
+        resolveWindowWidthSizeClass(widthDp) to resolveWindowHeightSizeClass(heightDp)
+    } else resolveScaledWindowSizeClasses(
         densityMultiplier = safeMultiplier,
         metricsWidthDp = metrics.widthDp,
         metricsHeightDp = metrics.heightDp,

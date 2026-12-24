@@ -1,6 +1,7 @@
 package com.android.purebilibili.feature.home
 
 import androidx.compose.ui.layout.ContentScale
+import com.android.purebilibili.core.car.CAR_FEED_GAP_DP
 import com.android.purebilibili.core.store.HomeFeedCardStyle
 import com.android.purebilibili.core.store.SingleColumnCardStyle
 import com.android.purebilibili.core.util.WindowWidthSizeClass
@@ -13,6 +14,7 @@ internal data class HomeFeedCardLayout(
     val storyCardHorizontalPaddingDp: Int,
     val density: HomeFeedCardDensityPolicy,
     val cardCornerOverrideDp: Int? = null,
+    val carFeed: Boolean = false,
 ) {
     val compactMetadata: Boolean get() = density.compactMetadata
     val titleMinLines: Int get() = density.titleMinLines
@@ -59,6 +61,21 @@ internal fun useHorizontalSingleColumnCard(
     columns: Int,
     style: SingleColumnCardStyle,
 ): Boolean = columns == 1 && style == SingleColumnCardStyle.HORIZONTAL
+
+internal fun carHomeFeedCardLayout(titleLines: Int) = HomeFeedCardLayout(
+    coverAspectRatio = HOME_FEED_FULL_COVER_ASPECT_RATIO,
+    outerPaddingDp = CAR_FEED_GAP_DP,
+    itemSpacingDp = CAR_FEED_GAP_DP,
+    storyCardHorizontalPaddingDp = 0,
+    density = HomeFeedCardDensityPolicy(
+        compactMetadata = true,
+        titleMinLines = 1,
+        titleMaxLines = titleLines,
+        compactStatsOnCover = true,
+    ),
+    cardCornerOverrideDp = 9,
+    carFeed = true,
+)
 
 internal fun resolveHomeFeedCardLayout(
     style: HomeFeedCardStyle,

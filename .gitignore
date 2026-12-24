@@ -119,6 +119,7 @@ docs/performance/*
 !docs/video-startup-comparison.md
 !docs/recommendation-and-part-resume-analysis.md
 !docs/TV_ADAPTATION.md
+!docs/TK400-VALIDATION.md
 !docs/images/
 !docs/images/screenshot*.png
 !docs/wiki/
@@ -202,3 +203,10 @@ reasonix.toml
 docs-site/node_modules/
 docs-site/.vitepress/cache/
 docs-site/.vitepress/dist/
+
+# Local Android packages and exported review files
+/output/*
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/TK400-UI-v0[5-9].html
+!docs/images/bilicar.svg

@@ -482,14 +482,6 @@ private fun settingsSearchIndex(): List<SettingsSearchEntry> = listOf(
         aliases = listOf("云端文件夹", "每天自动备份", "刷新备份列表", "webdav", "云备份", "备份", "恢复", "自动备份", "测试连接", "远端目录", "服务器", "用户名")
     ),
     SettingsSearchEntry(
-        settingId = "legacy.021",
-        target = SettingsSearchTarget.DOWNLOAD_PATH,
-        title = settingsDestinationCopy(SettingsSearchTarget.DOWNLOAD_PATH).title,
-        subtitle = settingsDestinationCopy(SettingsSearchTarget.DOWNLOAD_PATH).summary,
-        section = localizedString(R.string.settings_group_backup_cache, "备份与缓存"),
-        aliases = listOf("下载", "目录", "路径", "导出目录", "下载目录", "存储位置", "文件夹")
-    ),
-    SettingsSearchEntry(
         settingId = "legacy.022",
         target = SettingsSearchTarget.IMAGE_SAVE_PATH,
         title = settingsDestinationCopy(SettingsSearchTarget.IMAGE_SAVE_PATH).title,
@@ -566,22 +558,6 @@ private fun settingsSearchIndex(): List<SettingsSearchEntry> = listOf(
         subtitle = settingsDestinationCopy(SettingsSearchTarget.OPEN_SOURCE_HOME).summary,
         section = localizedString(R.string.w16a_srch_app_info, "应用信息"),
         aliases = listOf("github", "git", "仓库", "源码")
-    ),
-    SettingsSearchEntry(
-        settingId = "legacy.028",
-        target = SettingsSearchTarget.CHECK_UPDATE,
-        title = settingsDestinationCopy(SettingsSearchTarget.CHECK_UPDATE).title,
-        subtitle = settingsDestinationCopy(SettingsSearchTarget.CHECK_UPDATE).summary,
-        section = localizedString(R.string.w16a_srch_app_info, "应用信息"),
-        aliases = listOf("更新渠道", "更新", "升级", "新版本", "检查", "自动检查更新", "版本更新", "检测渠道", "测试版", "正式版", "预发布", "beta", "稳定版")
-    ),
-    SettingsSearchEntry(
-        settingId = "legacy.029",
-        target = SettingsSearchTarget.VIEW_RELEASE_NOTES,
-        title = settingsDestinationCopy(SettingsSearchTarget.VIEW_RELEASE_NOTES).title,
-        subtitle = settingsDestinationCopy(SettingsSearchTarget.VIEW_RELEASE_NOTES).summary,
-        section = localizedString(R.string.w16a_srch_app_info, "应用信息"),
-        aliases = listOf("更新日志", "changelog", "版本说明", "本次更新", "更新预览", "更新要点")
     ),
     SettingsSearchEntry(
         settingId = "legacy.030",

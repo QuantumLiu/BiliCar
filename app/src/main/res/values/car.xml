@@ -1,0 +1,9 @@
+<resources>
+    <color name="bilicar_pink">#F45689</color>
+    <string name="car_content_side">车机内容位置</string>
+    <string name="car_content_side_summary">长横屏下，列表、详情和全屏视频靠所选一侧显示</string>
+    <string name="car_left">靠左</string>
+    <string name="car_right">靠右</string>
+    <string name="car_video_tools">视频工具</string>
+    <string name="car_no_telemetry">4. 本安装包未配置 Google Firebase 项目。崩溃报告（Crashlytics）与使用统计（Analytics）无法通过 Firebase 上报。登录、播放和评论等功能仍需访问哔哩哔哩服务。</string>
+</resources>

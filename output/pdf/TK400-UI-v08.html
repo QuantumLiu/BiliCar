@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BiliCar · V0.8 宽屏车机评审</title>
+<style>
+*{box-sizing:border-box}body{margin:3vw auto;width:min(94%,1080px);font:16px/1.55 system-ui,sans-serif;background:#f1f3f7;color:#243142}
+header,nav,section,aside{display:flex;align-items:center;gap:.65em}header{margin-bottom:18px}img{width:54px}h1{font-size:21px;margin:0}small{color:#647182}
+main{container-type:inline-size;aspect-ratio:16/9;background:#101419;color:white;overflow:hidden;border-radius:14px;box-shadow:0 8px 22px #2131421c}
+article{height:100%;display:flex;flex-direction:column;font-size:1.75cqw}nav{height:5.79cqw;padding:0 1.24cqw}b{color:#ff759f;width:10cqw;font-size:1.2em}nav span,button{text-align:center;width:8.68cqw;white-space:nowrap}
+button{border:none;font:inherit;color:inherit;background:transparent;cursor:pointer;height:85%;border-radius:1.2cqw}button:hover{background:#303844}button[aria-pressed=true]{background:#442732;color:#ff759f}
+nav span:nth-last-child(3){margin-left:auto}section{height:4.55cqw;justify-content:center;background:#191f27;font-size:1.55cqw}section button{width:11.16cqw}
+#feed{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#434e5b #101419}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8cqw;padding:.7cqw .9cqw}
+.card{background:#1c2128;border-radius:.9cqw;overflow:hidden}figure{margin:0;aspect-ratio:16/9;display:flex;align-items:end;justify-content:space-between;padding:.65em;font-size:1.2cqw;background:linear-gradient(transparent 60%,#101419ba),linear-gradient(150deg,transparent 46%,#13283777 46% 65%,#182031aa 65%),linear-gradient(25deg,var(--a),var(--b))}
+.title{padding:.35em .5em;font-size:1.45cqw;height:4.5cqw}.by{color:#bdc4cf;font-size:1.24cqw;padding:0 .65em .45em}
+.dynamic .grid{grid-template-columns:repeat(2,1fr)}aside{gap:2cqw;padding:.8cqw 2cqw;font-size:1.34cqw}aside div{text-align:center}i{display:block;width:4.5cqw;line-height:4.5cqw;margin:auto;background:#35475d;border-radius:50%;font-style:normal;color:#b6ddff}.author{padding:.65em}
+footer{margin-top:18px}strong{margin-right:1em}p{margin:6px 0}
+</style>
+<header><img src="../../docs/images/bilicar.svg" alt="BiliCar 图标"><div><h1>宽屏车机 · V0.8</h1><small>交互设计示意，非运行截图 · 仅展示 16∶9 内容区</small></div></header>
+<main><article><nav><b>BiliCar</b><span>推荐</span><button onclick="show(false)">热门</button><button onclick="show(true)">动态</button><span>收藏</span><span>搜索</span><span>设置</span><span>我的</span></nav>
+<section></section><div id="feed"></div></article></main>
+<footer><strong id="note"></strong><p>点击「热门」「动态」和二级分类切换示例，滚动卡片检查顶栏位置。其余入口仅示意布局。</p><small>新图标以粉色背景搭配白色车头、电视天线和播放键。图中内容均为示例。</small></footer>
+<script>
+const titles=['沿着海岸公路，去看第一缕晨光','复原一台八十年代的收音机','从零开始拍摄星空延时','一条穿过城市的河流','航拍雪山与落叶松林','雨天的公路旅行笔记','周末手作，搭一座迷你车库','天文台的一天','城市里的慢生活']
+const names=['小路','声波','观星社','河岸','远山','雨点','车库','星图','散步']
+const colors=[['#176788','#ffc993'],['#773d27','#f3b473'],['#142a63','#908dc9'],['#167778','#e7cc7a']]
+function show(dynamic,index=0){
+document.querySelector('article').className=dynamic?'dynamic':''
+document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',i===Number(dynamic)))
+const tabs=dynamic?['全部','投稿','番剧','专栏']:['综合热门','排行榜','每周必看','入站必刷']
+document.querySelector('section').innerHTML=tabs.map((s,i)=>'<button aria-pressed="'+(i===index)+'" onclick="show('+dynamic+','+i+')">'+s+'</button>').join('')
+feed.innerHTML=(dynamic?'<aside>'+['全部动态',...names].map(n=>'<div><i>'+n[0]+'</i>'+n+'</div>').join('')+'</aside>':'')+'<div class="grid">'+Array.from({length:18},(_,i)=>{
+let k=(i+index*2)%9,c=colors[k%4]
+return '<div class="card">'+(dynamic?'<div class="author">'+names[k]+' · 发表了动态</div>':'')+'<figure style="--a:'+c[0]+';--b:'+c[1]+'"><span>▷ '+(k+2)+'.5万</span>0'+(k+1)+':25</figure><div class="title">'+titles[k]+'</div><div class="by">'+names[k]+' · '+(k+1)+'小时前</div></div>'
+}).join('')+'</div>'
+feed.scrollTop=0
+note.textContent=dynamic?'动态 · 主导航和关注列表横排，示例展示双列瀑布流，关注列表可随滚动收起。':'热门 · 分类栏固定在主导航下方，使用实色背景，滚动时封面和文字不会透出。'
+}
+show(false)
+</script></html>

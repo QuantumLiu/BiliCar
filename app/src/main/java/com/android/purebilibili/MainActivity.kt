@@ -61,7 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import com.android.purebilibili.core.ui.common.ProvideAppTextSelectionHost
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -121,13 +120,6 @@ import com.android.purebilibili.feature.plugin.EyeProtectionOverlay
 import com.android.purebilibili.feature.plugin.PluginEffectHintHost
 import com.android.purebilibili.app.StartupRecovery
 import com.android.purebilibili.feature.settings.diagnostics.StartupRecoveryActivity
-import com.android.purebilibili.feature.settings.AppUpdateAutoCheckGate
-import com.android.purebilibili.feature.settings.AppUpdateCheckResult
-import com.android.purebilibili.feature.settings.AppUpdateChecker
-import com.android.purebilibili.feature.settings.AppUpdateDialogHost
-import com.android.purebilibili.feature.settings.AppUpdateDownloadState
-import com.android.purebilibili.feature.settings.AppUpdateDownloadStatus
-import com.android.purebilibili.feature.settings.AppUpdateInstallAction
 import com.android.purebilibili.feature.settings.AppLanguage
 import com.android.purebilibili.feature.settings.applyStoredAppLanguageOnStartup
 import com.android.purebilibili.core.theme.resolveEffectiveDynamicColorEnabled
@@ -159,16 +151,8 @@ import com.android.purebilibili.feature.agreement.UserAgreementStore
 import com.android.purebilibili.feature.cast.LocalProxyServer
 import com.android.purebilibili.feature.home.HomeActivityFeedCheckpoint
 import com.android.purebilibili.feature.home.HomeActivityFeedSnapshot
-import com.android.purebilibili.feature.settings.completeAppUpdateDownload
-import com.android.purebilibili.feature.settings.downloadAppUpdateApk
-import com.android.purebilibili.feature.settings.failAppUpdateDownload
-import com.android.purebilibili.feature.settings.installDownloadedAppUpdate
-import com.android.purebilibili.feature.settings.resolveAppUpdateDialogTextColors
 import com.android.purebilibili.feature.settings.resolveBuildSourceSubtitle
 import com.android.purebilibili.feature.settings.resolveBuildSourceValue
-import com.android.purebilibili.feature.settings.resolveUpdateReleaseNotesText
-import com.android.purebilibili.feature.settings.selectPreferredAppUpdateAsset
-import com.android.purebilibili.feature.settings.shouldRunAppEntryAutoCheck
 import com.android.purebilibili.feature.settings.resolveThemePreferenceState
 import com.android.purebilibili.feature.settings.AppThemeMode
 import com.android.purebilibili.core.theme.resolveMd3DynamicColorEnabled
@@ -608,7 +592,7 @@ internal fun resolveSplashIconResIdForComponentClassName(className: String?): In
     return when (className?.substringAfterLast('.')) {
         "MainActivityAliasBlueSnowMaid",
         "MainActivityAliasBlueSnowMaidV2",
-        "MainActivityAliasBlueSnowMaidNoIcon" -> R.mipmap.ic_launcher_blue_snow_maid
+        "MainActivityAliasBlueSnowMaidNoIcon" -> R.mipmap.ic_bilicar
         "MainActivitySplashBlueSnowMaid" -> R.drawable.splash_icon_blue_snow_maid
         "MainActivityAliasBlueSnowMaidAnnouncement",
         "MainActivityAliasBlueSnowMaidAnnouncementNoIcon" -> R.mipmap.ic_launcher_blue_snow_maid_announcement
@@ -1091,13 +1075,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(rootContainer)
 
         composeContentView.setContent {
+            com.android.purebilibili.core.car.CarViewportHost(isInPipMode) {
             val context = LocalContext.current
-            val uriHandler = LocalUriHandler.current
             val scope = rememberCoroutineScope()
-            var startupUpdateCheckResult by remember { mutableStateOf<AppUpdateCheckResult?>(null) }
-            var startupUpdateCheckFinished by remember { mutableStateOf(false) }
-            // Legacy state remains only for the retired in-place dialog path below.
-            var startupUpdateDownloadState by remember { mutableStateOf(AppUpdateDownloadState()) }
             var pendingCrashSnapshotPath by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(context) {
                 pendingCrashSnapshotPath = withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -1108,27 +1088,6 @@ class MainActivity : AppCompatActivity() {
             }
             var hasHandledCrashPrompt by remember { mutableStateOf(false) }
 
-            LaunchedEffect(Unit) {
-                try {
-                    val autoCheckUpdateEnabled = SettingsManager.getAutoCheckAppUpdate(context).first()
-                    val updateChannel = SettingsManager.getAppUpdateChannel(context).first()
-                    val gateAllowsCheck = AppUpdateAutoCheckGate.tryMarkChecked()
-                    if (shouldRunAppEntryAutoCheck(autoCheckUpdateEnabled, gateAllowsCheck)) {
-                        AppUpdateChecker.check(
-                            currentVersion = BuildConfig.VERSION_NAME,
-                            currentVersionCode = BuildConfig.VERSION_CODE,
-                            includePrerelease = updateChannel == SettingsManager.AppUpdateChannel.BETA
-                        ).onSuccess { info ->
-                            if (info.isUpdateAvailable) {
-                                startupUpdateCheckResult = info
-                            }
-                        }
-                    }
-                } finally {
-                    startupUpdateCheckFinished = true
-                }
-            }
-            
             // 同步队列操作在后台也会读取保存范围，订阅跟随应用外壳的组合生命周期。
             LaunchedEffect(context) {
                 com.android.purebilibili.core.store.ContentDisplayPreferences.rememberPlayerAdjustments(context).collect { }
@@ -1230,8 +1189,7 @@ class MainActivity : AppCompatActivity() {
                     android.graphics.Color.TRANSPARENT
                 )
             }
-            val hideGlobalStatusBar by SettingsManager.getHideGlobalStatusBar(this@MainActivity)
-                .collectAsState(initial = remember { SettingsManager.getHideGlobalStatusBarSync(this@MainActivity) })
+            val hideGlobalStatusBar = com.android.purebilibili.core.ui.LocalHideGlobalStatusBar.current
             val appOrientationPolicy by SettingsManager.getAppOrientationPolicy(this@MainActivity)
                 .collectAsState(initial = remember { SettingsManager.getAppOrientationPolicySync(this@MainActivity) })
             LaunchedEffect(useDarkTheme, hideGlobalStatusBar) {
@@ -1342,7 +1300,6 @@ class MainActivity : AppCompatActivity() {
                             com.android.purebilibili.core.ui.resolveGlobalPhosphorDrawableResolver(appThemeSettings.settingsIconGlyphs),
                         com.android.purebilibili.core.ui.LocalAdaptiveScaffoldHazeFactory provides
                             { userEnabled -> com.android.purebilibili.core.ui.blur.rememberAppScaffoldHazeHandle(userEnabled) },
-                        com.android.purebilibili.core.ui.LocalHideGlobalStatusBar provides hideGlobalStatusBar,
                         com.android.purebilibili.core.util.LocalAppOrientationPolicy provides appOrientationPolicy,
                         com.android.purebilibili.feature.video.ui.overlay.LocalPlayerControlsTimeoutSeconds provides playerControlsTimeout,
                         com.android.purebilibili.core.ui.components.LocalContentImageDarkTheme provides useDarkTheme,
@@ -1668,8 +1625,7 @@ class MainActivity : AppCompatActivity() {
                                 miniPlayerManager = miniPlayerManager,
                                 bulletinController = appBulletinController,
                                 isInPipMode = isPipRenderingActive,
-                                entryDialogsBlocked = !startupUpdateCheckFinished || startupUpdateCheckResult != null ||
-                                    (pendingCrashSnapshotPath != null && !hasHandledCrashPrompt),
+                                entryDialogsBlocked = pendingCrashSnapshotPath != null && !hasHandledCrashPrompt,
                                 explicitStartupNavigation = explicitStartupNavigation,
                                 resolvingExternalLink = resolvingIntentLink,
                                 pendingVideoId = pendingVideoId,
@@ -2227,189 +2183,6 @@ class MainActivity : AppCompatActivity() {
                         },
                     )
 
-                    startupUpdateCheckResult?.let { info ->
-                        AppUpdateDialogHost(
-                            update = info,
-                            onDismissRequest = { startupUpdateCheckResult = null },
-                        )
-                    }
-
-                    if (false) {
-                    startupUpdateCheckResult?.let { info ->
-                        val resolvedReleaseNotes = remember(info.releaseNotes) {
-                            resolveUpdateReleaseNotesText(info.releaseNotes)
-                        }
-                        val preferredAsset = remember(info.assets) {
-                            selectPreferredAppUpdateAsset(info.assets)
-                        }
-                        val releaseCommit = remember(info.buildMetadata?.gitCommitSha) {
-                            resolveBuildSourceValue(info.buildMetadata?.gitCommitSha, fallback = context.getString(R.string.w8s_unknown))
-                        }
-                        val releaseWorkflowSubtitle = remember(info.buildMetadata?.workflowRunId, info.buildMetadata?.releaseTag) {
-                            resolveBuildSourceSubtitle(
-                                workflowRunId = info.buildMetadata?.workflowRunId,
-                                releaseTag = info.buildMetadata?.releaseTag
-                            )
-                        }
-                        val releaseVerificationEvidence = remember(info.verificationMetadata?.attestationUrl) {
-                            if (info.verificationMetadata?.attestationUrl?.isNotBlank() == true) {
-                                "GitHub Attestation"
-                            } else {
-                                context.getString(R.string.w8s_not_provided)
-                            }
-                        }
-                        val isDialogDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                        val dialogTextColors = remember(isDialogDarkTheme) {
-                            resolveAppUpdateDialogTextColors(
-                                isDarkTheme = isDialogDarkTheme
-                            )
-                        }
-                        val releaseNotesScrollState = rememberScrollState()
-                        AppAlertDialog(
-                            onDismissRequest = { startupUpdateCheckResult = null },
-                            title = {
-                                AppText(
-                                    text = stringResource(R.string.w8s_update_new_version_format, info.latestVersion),
-                                    color = dialogTextColors.titleColor
-                                )
-                            },
-                            text = {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    AppText(
-                                        text = stringResource(R.string.w8s_update_current_version_format, info.currentVersion),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    preferredAsset?.let { asset ->
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        AppText(
-                                            text = stringResource(R.string.w8s_update_package_format, asset.name),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = dialogTextColors.currentVersionColor
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    AppText(
-                                        text = stringResource(R.string.w8s_update_release_lock_format, if (info.releaseIsImmutable) "Immutable" else stringResource(R.string.w8s_update_release_mutable)),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    AppText(
-                                        text = stringResource(R.string.w8s_update_commit_format, releaseCommit),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    AppText(
-                                        text = stringResource(R.string.w8s_update_build_source_format, releaseWorkflowSubtitle),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    AppText(
-                                        text = "Provenance：$releaseVerificationEvidence",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = dialogTextColors.currentVersionColor
-                                    )
-                                    if (startupUpdateDownloadState.status != AppUpdateDownloadStatus.IDLE) {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        AppText(
-                                            text = when (startupUpdateDownloadState.status) {
-                                                AppUpdateDownloadStatus.QUEUED -> stringResource(R.string.w8s_update_queued)
-                                                AppUpdateDownloadStatus.DOWNLOADING ->
-                                                    stringResource(R.string.w8s_update_downloading_percent, (startupUpdateDownloadState.progress * 100).toInt())
-                                                AppUpdateDownloadStatus.COMPLETED -> stringResource(R.string.w8s_update_download_complete_install)
-                                                AppUpdateDownloadStatus.FAILED ->
-                                                    startupUpdateDownloadState.errorMessage ?: stringResource(R.string.w8s_update_download_failed)
-                                                AppUpdateDownloadStatus.IDLE -> ""
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = dialogTextColors.currentVersionColor
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    AppText(
-                                        text = resolvedReleaseNotes,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = dialogTextColors.releaseNotesColor,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(max = 280.dp)
-                                            .verticalScroll(releaseNotesScrollState)
-                                    )
-                                }
-                            },
-                            confirmButton = {
-                                AppDialogAction(onClick = {
-                                    val downloadedFile = startupUpdateDownloadState.filePath
-                                        ?.takeIf { startupUpdateDownloadState.status == AppUpdateDownloadStatus.COMPLETED }
-                                        ?.let { path -> File(path) }
-                                        ?.takeIf { it.exists() }
-
-                                    if (downloadedFile != null) {
-                                        installDownloadedAppUpdate(context, downloadedFile)
-                                        return@AppDialogAction
-                                    }
-
-                                    val asset = preferredAsset
-                                    if (asset == null) {
-                                        startupUpdateCheckResult = null
-                                        uriHandler.openUri(info.releaseUrl)
-                                        return@AppDialogAction
-                                    }
-
-                                    if (startupUpdateDownloadState.status == AppUpdateDownloadStatus.DOWNLOADING) {
-                                        return@AppDialogAction
-                                    }
-
-                                    scope.launch {
-                                        downloadAppUpdateApk(
-                                            context = context,
-                                            asset = asset,
-                                            onStateChange = { state -> startupUpdateDownloadState = state }
-                                        ).onSuccess { file ->
-                                            startupUpdateDownloadState = completeAppUpdateDownload(
-                                                current = startupUpdateDownloadState,
-                                                filePath = file.absolutePath
-                                            )
-                                            val installAction = installDownloadedAppUpdate(context, file)
-                                            if (installAction == AppUpdateInstallAction.OPEN_UNKNOWN_SOURCES_SETTINGS) {
-                                                appBulletinController.show(
-                                                    message = context.getString(R.string.w8s_update_install_unknown_sources),
-                                                    tone = com.android.purebilibili.core.ui.components.AppBulletinTone.Warning,
-                                                )
-                                            }
-                                        }.onFailure { error ->
-                                            startupUpdateDownloadState = failAppUpdateDownload(
-                                                current = startupUpdateDownloadState,
-                                                errorMessage = error.message ?: context.getString(R.string.w8s_update_download_failed_msg)
-                                            )
-                                            appBulletinController.show(
-                                                message = error.toUserFriendlyMessage(context.getString(R.string.w8s_update_download_failed_msg)),
-                                                tone = com.android.purebilibili.core.ui.components.AppBulletinTone.Warning,
-                                            )
-                                        }
-                                    }
-                                }) {
-                                    AppText(
-                                        when {
-                                            preferredAsset == null -> stringResource(R.string.w8s_update_go_download)
-                                            startupUpdateDownloadState.status == AppUpdateDownloadStatus.DOWNLOADING ->
-                                                stringResource(R.string.w8s_update_downloading_percent, (startupUpdateDownloadState.progress * 100).toInt())
-                                            startupUpdateDownloadState.status == AppUpdateDownloadStatus.COMPLETED -> stringResource(R.string.w8s_update_install)
-                                            else -> stringResource(R.string.w8s_update_now)
-                                        }
-                                    )
-                                }
-                            },
-                            dismissButton = {
-                                AppDialogAction(onClick = {
-                                    startupUpdateCheckResult = null
-                                    startupUpdateDownloadState = AppUpdateDownloadState()
-                                }) { AppText(stringResource(R.string.w8s_update_later)) }
-                            }
-                        )
-                    }
-                    }
-
                     if (
                         shouldShowPendingCrashLogPrompt(
                             hasPendingCrashSnapshot = pendingCrashSnapshotPath != null,
@@ -2461,6 +2234,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 }
                 }
+            }
             }
             }
             }

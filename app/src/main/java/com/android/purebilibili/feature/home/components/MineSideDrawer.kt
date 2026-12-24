@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.purebilibili.core.ui.rememberAppBookmarkIcon
 import com.android.purebilibili.core.ui.rememberAppChevronForwardIcon
-import com.android.purebilibili.core.ui.rememberAppDownloadIcon
 import com.android.purebilibili.core.ui.rememberAppHistoryIcon
 import com.android.purebilibili.core.ui.rememberAppLikeIcon
 import com.android.purebilibili.core.ui.rememberAppInboxIcon
@@ -142,7 +141,6 @@ fun MineSideDrawer(
         budget = drawerMotionBudget
     )
     val colorScheme = MaterialTheme.colorScheme
-    val downloadIcon = rememberAppDownloadIcon()
     val historyIcon = rememberAppHistoryIcon()
     val likeIcon = rememberAppLikeIcon()
     val tvIcon = rememberAppTvIcon()
@@ -381,16 +379,6 @@ fun MineSideDrawer(
                         )
                         AppHorizontalDivider(modifier = Modifier.padding(start = AppSpacingTokens.TripleExtraLarge), thickness = dividerThickness, color = dividerColor)
                     }
-                    AppPreference(
-                        icon = downloadIcon,
-                        title = stringResource(R.string.drawer_offline_cache),
-                        onClick = { closeAndRun(onDownloadClick) },
-                        iconTint = AppContentColors.secondaryText(),
-                        textColor = activeContentColor,
-                        valueColor = secondaryContentColor,
-                        chevronTint = chevronColor
-                    )
-                    AppHorizontalDivider(modifier = Modifier.padding(start = AppSpacingTokens.TripleExtraLarge), thickness = dividerThickness, color = dividerColor)
                     AppPreference(
                         icon = historyIcon,
                         title = stringResource(R.string.bottom_nav_history_desc),

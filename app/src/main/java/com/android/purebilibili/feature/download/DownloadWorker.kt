@@ -107,6 +107,7 @@ class DownloadWorker(
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        if (!DownloadManager.OFFLINE_ENABLED) return@withContext Result.success()
         val taskId = inputData.getString(KEY_TASK_ID) ?: return@withContext Result.failure()
         val workToken = inputData.getString(KEY_WORK_TOKEN)
         val telemetry = DownloadTelemetry()

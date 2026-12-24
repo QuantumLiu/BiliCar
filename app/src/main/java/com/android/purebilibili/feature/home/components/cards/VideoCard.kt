@@ -94,6 +94,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.android.purebilibili.core.car.CAR_AUTHOR_LINE_SP
+import com.android.purebilibili.core.car.CAR_TITLE_LINE_SP
 import com.android.purebilibili.feature.home.resolveHomeFeedCoverContentScale
 import com.android.purebilibili.feature.home.LocalHomeCardCoverLoadingAllowed
 import com.android.purebilibili.core.ui.components.PageAwareAsyncImage
@@ -597,6 +599,7 @@ internal data class VideoCardStyleConfig(
     val singleColumn: Boolean = false,
     val cardWidthDp: Float? = null,
     val cardCornerRadiusDp: Int? = null,
+    val carFeed: Boolean = false,
 )
 
 /**
@@ -2143,15 +2146,16 @@ private fun ColumnScope.VideoCardInfoSection(
     val compactMetadata = styleConfig.compactMetadata
     val bottomAlignedMetadata = styleConfig.bottomAlignedMetadata
     val compactCornerFooter = styleConfig.compactCornerFooter
-    val infoBottomPadding = if (compactMetadata) {
+    val carFeed = styleConfig.carFeed
+    val infoBottomPadding = if (carFeed) 3.dp else if (compactMetadata) {
         AppSpacingTokens.ExtraSmall + AppSpacingTokens.Micro
     } else {
         AppSpacingTokens.Small
     }
-    val nativeMiuix = com.android.purebilibili.core.ui.isMiuixNonGlassEnabled()
-    val infoHorizontalPadding = if (nativeMiuix) AppSpacingTokens.Small else 6.dp
-    val infoTopPadding = if (nativeMiuix) AppSpacingTokens.Small else infoBottomPadding
-    val cornerActionSize = 29.dp
+    val nativeMiuix = !carFeed && com.android.purebilibili.core.ui.isMiuixNonGlassEnabled()
+    val infoHorizontalPadding = if (carFeed || nativeMiuix) AppSpacingTokens.Small else 6.dp
+    val infoTopPadding = if (carFeed) 4.dp else if (nativeMiuix) AppSpacingTokens.Small else infoBottomPadding
+    val cornerActionSize = if (carFeed) 42.dp else 29.dp
     val nativeActionSize = top.yukonga.miuix.kmp.basic.IconButtonDefaults.MinWidth
     val cornerActionWidth = if (nativeMiuix) nativeActionSize else cornerActionSize
     val trailingActionCount = (if (onUnfavorite != null) 1 else 0) + (if (hasOverflowMenu) 1 else 0)
@@ -2268,7 +2272,7 @@ private fun ColumnScope.VideoCardInfoSection(
                 .padding(
                     start = infoHorizontalPadding,
                     top = if (visualEnv.useCardEffectSurface) infoTopPadding else AppSpacingTokens.None,
-                    end = infoHorizontalPadding,
+                end = if (carFeed) infoHorizontalPadding + cornerActionClearance else infoHorizontalPadding,
                     bottom = infoBottomPadding,
                 ),
         ) {
@@ -2281,7 +2285,11 @@ private fun ColumnScope.VideoCardInfoSection(
                 maxLines = videoCardTitleMaxLines(styleConfig.titleMaxLines),
                 minLines = styleConfig.titleMinLines,
                 overflow = videoCardTitleOverflow(),
-                style = contentTypography.title.copy(
+                style = if (carFeed) contentTypography.title.copy(
+                    fontSize = 14.sp,
+                    lineHeight = CAR_TITLE_LINE_SP.sp,
+                    color = adaptiveContentColors.titleColor,
+                ) else contentTypography.title.copy(
                     color = adaptiveContentColors.titleColor,
                 ),
                 modifier = Modifier
@@ -2298,7 +2306,11 @@ private fun ColumnScope.VideoCardInfoSection(
             )
 
             if (bottomAlignedMetadata) Spacer(modifier = Modifier.weight(1f))
-            Spacer(modifier = Modifier.height(if (compactMetadata) AppSpacingTokens.ExtraSmall else AppSpacingTokens.ExtraSmall + AppSpacingTokens.Micro))
+            Spacer(modifier = Modifier.height(when {
+                carFeed -> 1.dp
+                compactMetadata -> AppSpacingTokens.ExtraSmall
+                else -> AppSpacingTokens.ExtraSmall + AppSpacingTokens.Micro
+            }))
 
             VideoCardMetadata(
                 video = video,
@@ -2331,7 +2343,7 @@ private fun ColumnScope.VideoCardInfoSection(
 
         if (hasTrailingCardAction && (compactCornerFooter || !nativeMiuix)) {
             Row(
-                modifier = Modifier.align(Alignment.BottomEnd),
+                modifier = Modifier.align(if (carFeed) Alignment.CenterEnd else Alignment.BottomEnd),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (nativeMiuix) {
@@ -3091,6 +3103,36 @@ private fun VideoCardMetadata(
     reservePublishTimeLine: Boolean,
     trailingContent: (@Composable RowScope.() -> Unit)?,
 ) {
+    if (styleConfig.carFeed) {
+        // Stats and duration are already on the cover. A late publish-time
+        // result must never add a row or cover the action at the trailing edge.
+        val canOpen = com.android.purebilibili.core.ui.LocalVideoCardOpenUpSpace.current &&
+            video.owner.mid > 0L && onUpClick != null
+        val detailStyle = contentTypography.author.copy(
+            fontSize = 12.sp, lineHeight = CAR_AUTHOR_LINE_SP.sp, fontWeight = FontWeight.Normal,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AppText(
+                text = video.owner.name,
+                modifier = Modifier.weight(1f).then(
+                    if (canOpen) Modifier.appActionClickable { onUpClick?.invoke(video.owner.mid) } else Modifier
+                ),
+                color = adaptiveContentColors.subtitleColor,
+                style = detailStyle,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (publishTimeRowText.isNotBlank()) {
+                AppText(
+                    text = publishTimeRowText.removePrefix("发布于 "),
+                    modifier = Modifier.widthIn(max = 92.dp),
+                    color = adaptiveContentColors.subtitleColor,
+                    style = detailStyle,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        return
+    }
     val (_, primaryStatText, secondaryStatText) = cardTexts
     val showSecondaryStatsRow = showSecondaryStatsRowEnabled &&
         !com.android.purebilibili.core.ui.LocalAppThemeConfig.current.focusViewingHideStatsEnabled

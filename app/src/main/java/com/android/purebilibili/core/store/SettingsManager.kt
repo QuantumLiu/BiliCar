@@ -1178,7 +1178,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     }
 
     fun getAutoPlay(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUTO_PLAY] ?: true }.distinctUntilChanged()
+        .map { preferences -> preferences[KEY_AUTO_PLAY] ?: false }.distinctUntilChanged()
 
     suspend fun setAutoPlay(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_PLAY] = value }
@@ -1190,7 +1190,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // 🔧 [修复] 同步读取自动播放设置（用于 VideoPlaybackViewModel）
     fun getAutoPlaySync(context: Context): Boolean {
         return context.getSharedPreferences("auto_play_cache", Context.MODE_PRIVATE)
-            .getBoolean("auto_play_enabled", true)  // 默认开启
+            .getBoolean("auto_play_enabled", false)
     }
 
     fun getExternalPlaylistAutoContinue(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -1233,7 +1233,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         context.settingsDataStore.data
             .map { preferences ->
                 val value = preferences[KEY_PLAYBACK_COMPLETION_BEHAVIOR]
-                    ?: PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC.value
+                    ?: PlaybackCompletionBehavior.STOP_AFTER_CURRENT.value
                 PlaybackCompletionBehavior.fromValue(value)
             }
             .distinctUntilChanged()
@@ -1258,7 +1258,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val sharedPreferencesValue = if (prefs.contains(CACHE_KEY_PLAYBACK_COMPLETION_BEHAVIOR)) {
             prefs.getInt(
                 CACHE_KEY_PLAYBACK_COMPLETION_BEHAVIOR,
-                PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC.value
+                PlaybackCompletionBehavior.STOP_AFTER_CURRENT.value
             )
         } else {
             null
@@ -1286,7 +1286,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         val current = if (prefs.contains(CACHE_KEY_PLAYBACK_COMPLETION_BEHAVIOR)) {
             prefs.getInt(
                 CACHE_KEY_PLAYBACK_COMPLETION_BEHAVIOR,
-                PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC.value
+                PlaybackCompletionBehavior.STOP_AFTER_CURRENT.value
             )
         } else {
             null
@@ -1322,7 +1322,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         return AppThemeSettings(
             uiStyle = uiStyle,
             themeMode = resolveThemeModePreference(
-                preferences[KEY_THEME_MODE] ?: AppThemeMode.FOLLOW_SYSTEM.value
+                preferences[KEY_THEME_MODE] ?: AppThemeMode.DARK.value
             ),
             darkThemeSchedule = normalizeDarkThemeSchedule(
                 DarkThemeSchedule(
@@ -1450,7 +1450,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     fun getInitialAppThemeSettings(context: Context): AppThemeSettings {
         val prefs = context.getSharedPreferences("theme_cache", Context.MODE_PRIVATE)
         val cachedThemeModeRaw = if (prefs.contains("theme_mode")) {
-            prefs.getInt("theme_mode", AppThemeMode.FOLLOW_SYSTEM.value)
+            prefs.getInt("theme_mode", AppThemeMode.DARK.value)
         } else {
             null
         }
@@ -1499,7 +1499,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // --- Theme Mode ---
     fun getThemeMode(context: Context): Flow<AppThemeMode> = context.settingsDataStore.data
         .map { preferences ->
-            val modeInt = preferences[KEY_THEME_MODE] ?: AppThemeMode.FOLLOW_SYSTEM.value
+            val modeInt = preferences[KEY_THEME_MODE] ?: AppThemeMode.DARK.value
             resolveThemeModePreference(modeInt)
         }.distinctUntilChanged()
 
@@ -5369,7 +5369,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     
     // --- WiFi 默认画质 (默认 80 = 1080P) ---
     fun getWifiQuality(context: Context): Flow<Int> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_WIFI_QUALITY] ?: 80 }.distinctUntilChanged()
+        .map { preferences -> preferences[KEY_WIFI_QUALITY] ?: 64 }.distinctUntilChanged()
 
     suspend fun setWifiQuality(context: Context, value: Int) {
         val success = editSettingsAndCommitPrefs(
@@ -5396,7 +5396,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     //  同步读取画质设置（用于 VideoPlaybackViewModel）
     fun getWifiQualitySync(context: Context): Int {
         return context.getSharedPreferences("quality_settings", Context.MODE_PRIVATE)
-            .getInt("wifi_quality", 80)
+            .getInt("wifi_quality", 64)
     }
     
     fun getMobileQualitySync(context: Context): Int {
@@ -5818,7 +5818,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             ),
             playbackCompletionBehavior = PlaybackCompletionBehavior.fromValue(
                 preferences[KEY_PLAYBACK_COMPLETION_BEHAVIOR]
-                    ?: PlaybackCompletionBehavior.CONTINUE_CURRENT_LOGIC.value
+                    ?: PlaybackCompletionBehavior.STOP_AFTER_CURRENT.value
             ),
             immersiveVideoPageStatusBar = preferences[KEY_HIDE_VIDEO_PAGE_STATUS_BAR] ?: false,
             progressFineScrubbingEnabled = preferences[KEY_PROGRESS_FINE_SCRUBBING_ENABLED] ?: true,
@@ -6104,7 +6104,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     // ==========  用户行为分析 (Analytics) ==========
     
     private val KEY_ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
-    private val KEY_AUTO_CHECK_APP_UPDATE = booleanPreferencesKey("auto_check_app_update")
     
     // --- Analytics 开关 (与崩溃追踪共享设置) ---
     fun getAnalyticsEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -6149,12 +6148,6 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getAutoCheckAppUpdate(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_AUTO_CHECK_APP_UPDATE] ?: true }.distinctUntilChanged() // 默认开启
-
-    suspend fun setAutoCheckAppUpdate(context: Context, value: Boolean) {
-        context.settingsDataStore.edit { preferences -> preferences[KEY_AUTO_CHECK_APP_UPDATE] = value }
-    }
 
     // --- 更新检测渠道（默认正式版，保留用户已保存的选择）---
     fun getAppUpdateChannel(context: Context): Flow<AppUpdateChannel> = context.settingsDataStore.data
@@ -6326,8 +6319,8 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
     internal fun mapPlaybackPreferencesSettings(preferences: Preferences): PlaybackPreferencesSettings =
         PlaybackPreferencesSettings(
             miniPlayerMode = MiniPlayerMode.fromValue(preferences[KEY_MINI_PLAYER_MODE] ?: MiniPlayerMode.OFF.value),
-            stopPlaybackOnExit = preferences[KEY_STOP_PLAYBACK_ON_EXIT] ?: true,
-            backgroundPlaybackEnabled = preferences[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: false,
+            stopPlaybackOnExit = preferences[KEY_STOP_PLAYBACK_ON_EXIT] ?: false,
+            backgroundPlaybackEnabled = preferences[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: true,
             audioFocusEnabled = preferences[KEY_AUDIO_FOCUS_ENABLED] ?: true,
             audioModeAutoPipEnabled = preferences[KEY_AUDIO_MODE_AUTO_PIP_ENABLED] ?: false,
             audioNowPlayingBarEnabled = preferences[KEY_AUDIO_NOW_PLAYING_BAR_ENABLED] ?: true,
@@ -6339,7 +6332,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
             audioSpectrumEnabled = preferences[KEY_AUDIO_SPECTRUM_ENABLED] ?: false,
             startupAutoPlayEnabled = preferences[KEY_STARTUP_AUTO_PLAY_ENABLED] ?: false,
             listenVideoAutoResume = preferences[KEY_LISTEN_VIDEO_AUTO_RESUME] ?: false,
-            wifiQuality = preferences[KEY_WIFI_QUALITY] ?: 80,
+            wifiQuality = preferences[KEY_WIFI_QUALITY] ?: 64,
             mobileQuality = preferences[KEY_MOBILE_QUALITY] ?: 64,
             autoHighestQualityEnabled = preferences[KEY_AUTO_HIGHEST_QUALITY] ?: false,
             videoCodecPreference = preferences[KEY_VIDEO_CODEC] ?: "hev1",
@@ -6391,7 +6384,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
      * - false: 按后台播放模式执行
      */
     fun getStopPlaybackOnExit(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_STOP_PLAYBACK_ON_EXIT] ?: true }.distinctUntilChanged()
+        .map { preferences -> preferences[KEY_STOP_PLAYBACK_ON_EXIT] ?: false }.distinctUntilChanged()
 
     suspend fun setStopPlaybackOnExit(context: Context, value: Boolean) {
         context.settingsDataStore.edit { preferences ->
@@ -6404,14 +6397,14 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getStopPlaybackOnExitSync(context: Context): Boolean {
         return context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .getBoolean("stop_playback_on_exit", true)
+            .getBoolean("stop_playback_on_exit", false)
     }
 
     fun getBackgroundPlaybackEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: false }.distinctUntilChanged()
+        .map { preferences -> preferences[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: true }.distinctUntilChanged()
 
     fun effectiveBackgroundPlayback(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { (it[KEY_STOP_PLAYBACK_ON_EXIT] ?: true) == false && (it[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: false) }
+        .map { (it[KEY_STOP_PLAYBACK_ON_EXIT] ?: false) == false && (it[KEY_BACKGROUND_PLAYBACK_ENABLED] ?: true) }
         .distinctUntilChanged()
 
     suspend fun setBackgroundPlaybackEnabled(context: Context, value: Boolean) {
@@ -6428,7 +6421,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getBackgroundPlaybackEnabledSync(context: Context): Boolean {
         return context.getSharedPreferences("mini_player", Context.MODE_PRIVATE)
-            .getBoolean("background_playback_enabled", false)
+            .getBoolean("background_playback_enabled", true)
     }
 
     fun getSuperIslandMediaShareEnabled(context: Context): Flow<Boolean> = context.settingsDataStore.data
@@ -7684,8 +7677,13 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
         }
     }
 
-    fun getHideGlobalStatusBar(context: Context): Flow<Boolean> = context.settingsDataStore.data
-        .map { preferences -> preferences[KEY_HIDE_GLOBAL_STATUS_BAR] ?: false }
+    fun getHideGlobalStatusBar(
+        context: Context,
+        defaultHidden: Boolean = context.resources.displayMetrics.run {
+            com.android.purebilibili.core.car.isTk400Window(widthPixels, heightPixels)
+        },
+    ): Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[KEY_HIDE_GLOBAL_STATUS_BAR] ?: defaultHidden }
         .distinctUntilChanged()
         .onEach { enabled ->
             val prefs = context.getSharedPreferences(GLOBAL_STATUS_BAR_CACHE_PREFS, Context.MODE_PRIVATE)
@@ -7709,7 +7707,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getAppOrientationPolicy(context: Context): Flow<AppOrientationPolicy> = context.settingsDataStore.data
         .map { preferences ->
-            AppOrientationPolicy.fromValue(preferences[KEY_APP_ORIENTATION_POLICY] ?: AppOrientationPolicy.AUTO.value)
+            AppOrientationPolicy.fromValue(preferences[KEY_APP_ORIENTATION_POLICY] ?: AppOrientationPolicy.LOCK_LANDSCAPE.value)
         }
         .distinctUntilChanged()
         .onEach { policy ->
@@ -7729,7 +7727,7 @@ private val KEY_APP_FONT_WEIGHT = intPreferencesKey("app_font_weight")
 
     fun getAppOrientationPolicySync(context: Context): AppOrientationPolicy {
         val raw = context.getSharedPreferences(APP_ORIENTATION_POLICY_CACHE_PREFS, Context.MODE_PRIVATE)
-            .getInt(CACHE_KEY_APP_ORIENTATION_POLICY, AppOrientationPolicy.AUTO.value)
+            .getInt(CACHE_KEY_APP_ORIENTATION_POLICY, AppOrientationPolicy.LOCK_LANDSCAPE.value)
         return AppOrientationPolicy.fromValue(raw)
     }
 

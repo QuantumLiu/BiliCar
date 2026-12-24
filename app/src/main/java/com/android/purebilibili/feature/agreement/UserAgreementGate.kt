@@ -29,6 +29,10 @@ import com.android.purebilibili.core.ui.components.appVerticalScroll as vertical
 import androidx.compose.material3.MaterialTheme
 import com.android.purebilibili.core.ui.components.AppSurface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import com.android.purebilibili.core.car.LocalTk400SafeArea
+import com.android.purebilibili.core.car.carPanelDensity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,7 +79,10 @@ fun UserAgreementGate(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var accepted by remember { mutableStateOf(UserAgreementStore.isAccepted(context)) }
-    val initialChoice = remember { readInitialUserAgreementTelemetryChoice(context) }
+    val initialChoice = remember(context) {
+        if (hasFirebaseProject(context)) readInitialUserAgreementTelemetryChoice(context)
+        else UserAgreementTelemetryChoice(crashTrackingEnabled = false, analyticsEnabled = false)
+    }
     var crashTrackingEnabled by remember { mutableStateOf(initialChoice.crashTrackingEnabled) }
     var analyticsEnabled by remember { mutableStateOf(initialChoice.analyticsEnabled) }
     var isSaving by remember { mutableStateOf(false) }
@@ -145,6 +152,9 @@ private fun UserAgreementGateScreen(
     onAgree: () -> Unit,
 ) {
     val activity = LocalActivity.current
+    val car = LocalTk400SafeArea.current
+    val context = LocalContext.current
+    val configured = remember(context) { hasFirebaseProject(context) }
     val darkTheme = com.android.purebilibili.core.ui.isAppInDarkTheme()
     val titleColor = if (darkTheme) MaterialTheme.colorScheme.onBackground
     else AppContentColors.primaryText()
@@ -165,65 +175,72 @@ private fun UserAgreementGateScreen(
     androidx.compose.runtime.LaunchedEffect(scrolledToEnd) {
         if (scrolledToEnd) reachedBottom = true
     }
-    AppSurface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            // Avoid the status bar / navigation bar so titles are never drawn underneath them.
-            modifier = Modifier.fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AppText(
-                stringResource(UserAgreementText.TITLE),
-                style = MaterialTheme.typography.headlineSmall,
-                color = titleColor,
-                textAlign = TextAlign.Center,
-            )
-            AppCard(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().padding(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    item(key = "agreement_body") { UserAgreementBody() }
-                    item(key = "telemetry_preferences") {
-                        UserAgreementTelemetryPreferences(
-                            crashTrackingEnabled = crashTrackingEnabled,
-                            onCrashTrackingChange = onCrashTrackingChange,
-                            analyticsEnabled = analyticsEnabled,
-                            onAnalyticsChange = onAnalyticsChange,
-                            enabled = !isSaving,
-                        )
-                    }
-                    item(key = "agreement_end") {
-                        AppText(
-                            stringResource(com.android.purebilibili.R.string.user_agreement_read_to_end),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AppContentColors.secondaryText(),
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-            }
-            AppButton(
-                onClick = onAgree,
-                enabled = reachedBottom && !isSaving,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 480.dp),
+    CompositionLocalProvider(LocalDensity provides carPanelDensity()) {
+        AppSurface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                // Avoid the status bar / navigation bar so titles are never drawn underneath them.
+                modifier = Modifier.fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AppText(
-                    stringResource(
-                        if (reachedBottom) com.android.purebilibili.R.string.user_agreement_agree_continue
-                        else com.android.purebilibili.R.string.user_agreement_read_to_end_action
-                    )
+                    stringResource(UserAgreementText.TITLE),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = titleColor,
+                    textAlign = TextAlign.Center,
                 )
+                AppCard(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().padding(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        item(key = "agreement_body") { UserAgreementBody() }
+                    if (configured) item(key = "telemetry_preferences") {
+                            UserAgreementTelemetryPreferences(
+                                crashTrackingEnabled = crashTrackingEnabled,
+                                onCrashTrackingChange = onCrashTrackingChange,
+                                analyticsEnabled = analyticsEnabled,
+                                onAnalyticsChange = onAnalyticsChange,
+                                enabled = !isSaving,
+                            )
+                        }
+                        item(key = "agreement_end") {
+                            AppText(
+                                stringResource(com.android.purebilibili.R.string.user_agreement_read_to_end),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = AppContentColors.secondaryText(),
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+                val agree: @Composable (Modifier) -> Unit = { modifier ->
+                    AppButton(onClick = onAgree, enabled = reachedBottom && !isSaving, modifier = modifier) {
+                        AppText(stringResource(
+                            if (reachedBottom) R.string.user_agreement_agree_continue
+                            else R.string.user_agreement_read_to_end_action
+                        ))
+                    }
+                }
+                val decline: @Composable (Modifier) -> Unit = { modifier ->
+                    AppTextButton(onClick = { activity?.finishAffinity() }, enabled = !isSaving, modifier = modifier) {
+                        AppText(stringResource(R.string.user_agreement_decline_exit))
+                    }
+                }
+                if (car) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        decline(Modifier.weight(1f))
+                        agree(Modifier.weight(2f))
+                    }
+                } else {
+                    agree(Modifier.widthIn(max = 480.dp).fillMaxWidth())
+                    decline(Modifier.widthIn(max = 480.dp).fillMaxWidth())
+                }
             }
-            AppTextButton(
-                onClick = { activity?.finishAffinity() },
-                enabled = !isSaving,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 480.dp),
-            ) { AppText(stringResource(com.android.purebilibili.R.string.user_agreement_decline_exit)) }
         }
     }
 }
@@ -362,14 +379,23 @@ private fun UserAgreementTelemetryToggleRow(
 }
 
 /** Full agreement body, also used by the review dialog reachable from the login footer. */
+// Read the same resource configuration FirebaseApp.initializeApp(context) uses,
+// without starting the SDK while the agreement is being displayed.
+private fun hasFirebaseProject(context: android.content.Context): Boolean =
+    com.google.firebase.FirebaseOptions.fromResource(context) != null
+
 @Composable
 fun UserAgreementBody(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val configured = remember(context) { hasFirebaseProject(context) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         UserAgreementText.SECTIONS.forEach { section ->
             AppText(stringResource(section.title), style = MaterialTheme.typography.titleSmall,
                 color = AppContentColors.accent())
             section.bodyLines.forEach { line ->
-                LinkifiedText(stringResource(line), style = MaterialTheme.typography.bodyMedium)
+                val copy = if (line == R.string.user_agreement_privacy_4 && !configured)
+                    R.string.car_no_telemetry else line
+                LinkifiedText(stringResource(copy), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

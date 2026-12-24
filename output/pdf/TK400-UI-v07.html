@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiliPai · 坦克 400 · V0.7 简版 UI 评审</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8fa;color:#17212d;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1340px;margin:auto;padding:clamp(12px,3vw,40px)}
+header,nav,.controls,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+header,figcaption{justify-content:space-between}
+h1,figure,p{margin:0}h1{font-size:clamp(20px,3vw,30px)}
+header span,footer{color:#556374;font-size:14px}
+nav{margin:24px 0 14px;gap:8px}
+button,select{font:inherit;background:white;border:1px solid #ccd3dc;color:inherit;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#1c2735;color:white;font-weight:600;border-color:#1c2735}
+button:hover,select:hover{border-color:#c1255b}
+svg{display:block;width:100%;background:black;border-radius:10px}
+figcaption{margin:12px 0 18px;align-items:baseline}
+strong{font-variant-numeric:tabular-nums}
+.controls{border-top:1px solid #d9dfe5;padding:16px 0}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input{width:20px;height:20px;accent-color:#ad2451;margin:0}
+footer{line-height:1.9}
+@media(max-width:640px){nav{display:grid;grid-template-columns:1fr 1fr}button{font-size:14px;padding:7px 4px}figcaption{font-size:15px}}
+#screen{position:relative}#targets button{position:absolute;background:transparent;border:0;min-height:0;padding:0}
+#targets button:focus-visible{outline:3px solid #ff759f;outline-offset:-3px}
+@media(max-width:520px){label{font-size:14px}select{max-width:calc(100vw - 76px);padding:6px;font-size:14px}}
+#art{border-radius:12px}
+#screen{max-width:100%;margin:auto}
+#targets button:hover{box-shadow:inset 0 0 0 2px #ff759f85}
+#size{color:#96224d}
+#note{flex:1 1 400px;text-align:right}
+@media(max-width:800px){#note{text-align:left}.controls{gap:6px 12px}}
+</style>
+<main>
+<header><h1>BiliPai · 坦克 400　V0.7</h1><span>横屏布局评审　/　设计示意，非运行截图</span></header>
+<nav aria-label="页面对照">
+  <button data-view="home">推荐列表</button>
+  <button data-view="old">原版对照</button>
+  <button data-view="display">设置 · 显示</button>
+  <button data-view="play">设置 · 播放</button>
+  <button data-view="profile">我的</button>
+</nav>
+<figure>
+<div id="screen">
+<svg id="art" role="img" aria-labelledby="caption" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#122e52"/><stop offset=".44" stop-color="#6989a0"/>
+          <stop offset=".66" stop-color="#ffb296"/><stop offset="1" stop-color="#304a61"/>
+        </linearGradient>
+        <linearGradient id="water" x2="0" y2="1"><stop stop-color="#6b99a9"/><stop offset="1" stop-color="#13283b"/></linearGradient>
+        <g id="ridge">
+          <rect width="1920" height="1080" fill="url(#sky)"/>
+          <circle cx="1420" cy="290" r="148" fill="#ffeece"/>
+          <path fill="#576a7d" d="M0 590L275 380 345 421 536 220 630 300 672 281 935 501 1060 418 1280 615 1640 310 1920 460V770H0Z"/>
+          <path fill="#ebdcdb" d="M355 410L536 220 630 300 672 281 832 414 675 343 612 386 534 288 482 375 458 351Z"/>
+          <path fill="#283f59" d="M0 370L255 507 377 485 542 620 968 697 1230 570 1320 593 1660 407 1920 243V760H0Z"/>
+          <path fill="url(#water)" d="M0 723H1920V1080H0Z"/>
+          <path fill="#172e42" d="M0 520L360 634 575 656 802 727 0 770ZM1920 418L1580 614 1170 723 1920 786Z"/>
+          <path fill="none" stroke="#fff0d4" stroke-width="5" opacity=".53" d="M1290 758h201m-243 24h292m-231 28h164m-80 13h140m-220 29h93m-35 28h222"/>
+          <path fill="#0e2131" d="M0 828L245 861 570 962 769 973 976 1080H0ZM1920 802L1580 935 1304 996 1210 1080H1920Z"/>
+          <g fill="#101e2e"><path d="M800 805h148l-28 22h-95Z"/><path d="M872 678v117h-61Z"/></g>
+          <path d="M880 708v87h48Z" fill="#f4d4b7"/>
+        </g>
+        <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".79"/></linearGradient>
+        <linearGradient id="dusk" x2=".5" y2="1"><stop stop-color="#552f58"/><stop offset=".6" stop-color="#ed926b"/><stop offset="1" stop-color="#ffdb88"/></linearGradient>
+        <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#295c70"/><stop offset=".65" stop-color="#bce0cd"/><stop offset="1" stop-color="#f9d6b0"/></linearGradient>
+        <g id="city">
+          <rect width="320" height="180" fill="url(#dusk)"/><circle cx="108" cy="96" r="54" fill="#ffe6b5"/>
+          <path fill="#774259" d="M0 132V74H16V92H36V66H48V105H68V87H76V60H92V97H110V114H130V89H172V109H199V49H210V71H240V93H268V40H291V84H320V180H0Z"/>
+          <path fill="#26233c" d="M0 180V106H38V130H53V114H76V161H108V92H124V153H141V124H161V142H176V68H188V31H200V126H227V88H248V133H272V115H284V52H302V107H320V180Z"/>
+          <path d="M194 15V35M178 145H0" stroke="#241e37" stroke-width="2"/>
+          <path d="M110 97h11m-11 5h11m-11 8h11m110-15h14m-14 13h14m43-46h11m-11 7h11m-11 6h11m-11 13h11M6 116h24m-24 7h24M57 124h16" stroke="#f8b881" stroke-width="2" stroke-dasharray="4 2"/>
+        </g>
+        <g id="coast">
+          <rect width="320" height="180" fill="url(#dawn)"/><circle cx="224" cy="54" r="29" fill="#fff2c9"/>
+          <path fill="#367d89" d="M0 105H320V180H0Z"/>
+          <path fill="#234758" d="M0 75L32 72 65 95 97 104 107 113 134 117 143 123H0ZM320 92L262 104 245 110H320Z"/>
+          <path fill="#f9f0d8" d="M88 110L96 40H108L117 110Z"/><path stroke="#c75843" stroke-width="10" d="M94 66h16M91 91h22"/>
+          <path fill="#163949" d="M91 47V42H94V33L102 25 110 33V42H113V47Z"/><path fill="#ffd798" d="M97 35h10v6H97Z"/>
+          <path d="M201 113h45m-13 5h-25m-10 7h28m-5 12h36M132 151h46m-163-13h38m204 22h45" stroke="#f5d5a4" stroke-width="2"/>
+          <path d="M154 51q5-6 10 0q6-6 11-2m1 13q5-4 9 0q5-5 8-2" stroke="#24334a" fill="none" stroke-width="1.5"/>
+        </g>
+
+      </defs>
+      <rect width="144" height="1080" fill="#e6ebf1"/>
+      <g fill="#354151">
+        <path d="M35 123L72 87 109 123H99V150H79V132H65V150H45V123Z"/>
+        <path d="M44 243h23v23H44Zm33 0h23v23H77ZM44 276h23v23H44Zm33 0h23v23H77Z"/>
+        <path d="M46 419l26-23 26 23Zm0 185 26 23 26-23Z"/>
+        <text x="72" y="524" font-size="29" text-anchor="middle">25.0°</text>
+        <rect x="39" y="730" width="66" height="66" rx="18" fill="#2478bd"/>
+        <path d="M39 932l68-32-28 71-7-30Z" fill="#1883a2"/>
+      </g>
+      <g id="preview"></g>
+</svg>
+<div id="targets"></div></div>
+<figcaption id="caption" aria-live="polite"><strong id="size"></strong><span id="note"></span></figcaption>
+</figure>
+<div class="controls">
+  <label>界面大小<select id="zoom"><option>150%</option><option selected>180%</option><option>200%</option></select></label>
+  <label>窗口<select id="window"><option value="dense">2736 × 980 · 高密度示例</option><option value="car">2880 × 1080 · 160 dpi</option></select></label>
+  <label><input id="whole" type="checkbox">显示整屏</label>
+  <label><input id="right" type="checkbox">内容靠右</label>
+</div>
+<footer>点推荐页的「设置」或「我的」可切换示意图。设置中的缩放、位置与播放选项仅供预览。<br>
+原版按来图估算，固定展示 1742 × 980 内容区。新版采用系统默认字号，隐藏登录提示，未开启完整标题。封面和账号均为示例。</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const rect = (x,y,w,h,color,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" rx="${r}"/>`
+const label = (x,y,s,title,c='white') => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}">${title}</text>`
+const pink='#ff759f', gray='#b8c3cf', dark='#101419'
+const topButtons = document.querySelectorAll('[data-view]')
+let view='home', picking=false, quality='720P', autoHide=true
+const toggles={'后台播放':true,'退出时停止播放':false,'自动连播':false,'弹幕':false}
+const card='#202833', accent='#442732'
+const centered=(x,y,s,t,c='white')=>label(x,y,s,t,c).replace('<text','<text text-anchor="middle"')
+const end=(x,y,s,t,c=gray)=>label(x,y,s,t,c).replace('<text','<text text-anchor="end"')
+const thumb=(x,y,w,h,n)=>{
+  const i=n%3,name=['ridge','city','coast'][i],sw=i?320:1920,sh=i?180:1080
+  const crop=n<3?'0 0 '+sw+' '+sh:sw*.19+' '+sh*.13+' '+sw*.71+' '+sh*.71
+  return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+crop+'" preserveAspectRatio="xMidYMid slice" overflow="hidden"><use href="#'+name+'"/></svg>'
+}
+const titles=['穿过雪山与湖泊，寻找冬日山谷里的第一束光和一条木船','城市日落延时摄影，天际线的四季变化','沿着海岸线抵达灯塔，记录一座小岛从日出到日落的一天','徒步穿越峡谷，一路向北','城市的黄昏与一场短暂的夏雨','在海边等风，沿着礁石漫步']
+const authors=['旅行手记','城市剪影','取景日记','晚风工作室','小岛来信','山川纪事']
+const times=['03:28','05:23','03:15','08:41','12:35','06:07']
+const plays=['45.3万','9379','2.4万','6.7万','3.9万','5204']
+const days=['3天前','12-05','2天前','昨天','5天前','12-12']
+const comments=[337,12,49,118,53,7]
+function render(){
+  const old=view==='old', dense=old||$('window').value==='dense', whole=$('whole').checked
+  for (const id of ['window','zoom']) $(id).parentElement.style.display=old?'none':'flex'
+  const zoom=old?180:parseInt($('zoom').value,10)
+  const top=dense||autoHide?0:100, H=dense?980:1080-top, P=Math.round(H*16/9), scale=old?2.75:zoom/100
+  const X=$('right').checked?2880-P:144,w=P/scale,h=H/scale
+  const left=whole?(dense?144:0):X, width=whole?2880-left:P
+  const visibleTop=whole?0:top, visibleHeight=whole?H+top:H
+  $('art').setAttribute('viewBox',left+' '+visibleTop+' '+width+' '+visibleHeight)
+  $('screen').style.maxWidth=whole?'100%':'1020px'
+  $('targets').replaceChildren()
+  topButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))
+  function hit(name,x,y,a,b,cb){
+    const btn=document.createElement('button')
+    btn.setAttribute('aria-label',name)
+    Object.assign(btn.style,{left:(X-left+x*scale)*100/width+'%',top:(top-visibleTop+y*scale)*100/visibleHeight+'%',width:a*scale*100/width+'%',height:b*scale*100/visibleHeight+'%'})
+    btn.onclick=cb
+    $('targets').appendChild(btn)
+  }
+  const back=()=>hit('返回推荐',0,0,140,58,()=>go('home'))
+  let art=rect(0,0,w,h,dark),note='',summary=''
+
+  if(view==='home'||old){
+    const height=Math.min(56,120/scale),slot=Math.min(84,(w-174)/7)
+    art+=label(12,height/2+7,20.4,'BiliPai',pink)
+    ;['推荐','热门','动态','收藏','搜索','设置','我的'].forEach((n,i)=>{
+      const x=i<4?114+i*(slot+6):w-12-(7-i)*slot-(6-i)*6
+      if(!i)art+=rect(x,4,slot,height-8,accent,12)
+      art+=centered(x+slot/2,height/2+6,17,n,i?'white':pink)
+      if(i===5||i===6)hit('打开'+n,x,4,slot,height-8,()=>go(i===5?'display':'profile'))
+    })
+    const gap=old?6:8, col=(w-4*gap)/3, cover=col*(old?10:9)/16
+    const lines=old||cover+61<=(h-height-6-gap)/2?2:1
+    const info=old?121:24+lines*18, row=info+cover
+    const count=Math.floor((h-height-6+gap)/(row+gap))
+    summary=P+' × '+H+'　·　完整显示 '+count*3+' 张卡片'
+    note=old?'原版文字区约占卡片高度的 49%，第二排只露出封面上沿。':'标题最多'+lines+'行，作者和日期同排。文字区约占卡片高度的 '+Math.round(100*info/row)+'%。'
+    for(let i=0;i<9;i++){
+      const x=gap+i%3*(col+gap),y=height+6+Math.floor(i/3)*(row+gap),j=i%6
+      if(y>h)break
+      const bottom=y+cover, mx=x+col-14
+      art+='<g class="video"><clipPath id="rim'+i+'">'+rect(x,y,col,row,'white',9)+'</clipPath><g clip-path="url(#rim'+i+')">'+rect(x,y,col,row,'#1c2128')+thumb(x,y,col,cover,j)
+      const capacity=Math.floor((col-(old?14:52))/14)
+      let title=titles[j]
+      if(title.length>capacity*lines)title=title.slice(0,capacity*lines-1)+'…'
+      for(let k=0;k<lines;k++)art+=label(x+(old?6:8),bottom+(old?22:18)+k*(old?20:18),14,title.slice(k*capacity,(k+1)*capacity),'#e2e7ef')
+      if(old){
+        if(!i)art+=rect(x+6,bottom+52,49,18,'#2c3745',3)+label(x+10,bottom+65,11,'1万点赞','#9bd1ff')
+        art+=label(x+(i?6:58),bottom+65,12,authors[j],gray)
+        art+=label(x+6,bottom+90,11,'▷ '+plays[j]+'　▤ '+comments[j],gray)
+        art+=label(x+6,bottom+109,11,'发布于 '+days[j]+' · '+times[j],gray)
+      }else{
+        art+=rect(x,bottom-44,col,44,'url(#fade)')
+        art+='<g transform="translate('+(x+9)+' '+(bottom-12)+')" fill="none" stroke="#fff" stroke-width="1.1"><circle r="5.7"/><path d="M-1.2 -2.1L1.9 0 -1.2 2.1Z" fill="white"/><rect x="54" y="-5" rx="1" width="13" height="10"/><path d="M56 -1h8m-8 3h4"/></g>'
+        art+=label(x+19,bottom-8,11.5,plays[j])+label(x+80,bottom-8,11.5,comments[j])+end(x+col-8,bottom-8,11.5,times[j],'white')
+        art+=label(x+8,y+row-6,12,authors[j],gray)+end(x+col-44,y+row-6,12,days[j])
+      }
+      for(const off of [-4,0,4])art+='<circle cx="'+(old?mx:mx-7)+'" cy="'+(bottom+(old?106:info/2)+off)+'" r="1.25" fill="'+gray+'"/>'
+      art+='</g></g>'
+    }
+  }else if(view==='display'||view==='play'){
+    const play=view==='play',x=192,a=w-x-20
+    const choice=(u,y,b,t,s)=>rect(u,y,b,48,s?accent:card,12)+centered(u+b/2,y+30,16,t,s?pink:'white')
+    const toggle=(y,t,on,change)=>{
+      art+=rect(x,y,a,52,card,12)+label(x+16,y+32,16,t)+rect(x+a-68,y+10,52,32,on?pink:'#414c5b',16)
+      art+='<circle cx="'+(x+a-(on?32:52))+'" cy="'+(y+26)+'" r="11" fill="'+(on?'white':gray)+'"/>'
+      hit(t,x,y,a,52,change)
+    }
+    const seg=(y,items,selected,action)=>items.forEach((item,i)=>{
+      const b=(a-16)/3,u=x+(b+8)*i
+      art+=choice(u,y,b,item,item===selected)
+      hit('选择'+item,u,y,b,48,()=>action(item))
+    })
+    back()
+    art+=label(32,43,20,'←')+label(62,43,19,'设置')+label(x,42,20,play?'播放':'显示')
+    ;['通用','显示','播放','关于'].forEach((name,i)=>{
+      const top=66+54*i
+      art+=choice(20,top,152,name,i===(play?2:1))
+      if(i===1||i===2)hit('切到'+name,20,top,152,48,()=>go(i===1?'display':'play'))
+    })
+    summary='设置　·　'+(play?'播放':'显示')
+    if(!play){
+      note='左侧分类缩至 152 dp，右侧选项为 16 sp。点百分比或位置示意图可切换预览。'
+      art+=label(x,82,15,'界面大小',gray)
+      seg(96,['150%','180%','200%'],zoom+'%',v=>{$('zoom').value=v;render()})
+      toggle(154,'自动隐藏顶部状态栏',autoHide,()=>{autoHide=!autoHide;render()})
+      art+=label(x,232,15,'内容位置',gray)
+      ;['靠左','靠右'].forEach((t,i)=>{
+        const b=(a-8)/2,u=x+i*(b+8),s=Number($('right').checked)===i,f=autoHide ? .70 : .637
+        art+=rect(u,246,b,64,s?accent:card,12)+rect(u+16,262,90,32,'black',5)+rect(u+16+(i?90-90*f:0),262,90*f,32,s?pink:'#888',5)+label(u+120,284,16,t,s?pink:'white')
+        hit('内容'+t,u,246,b,64,()=>{$('right').checked=!!i;$('whole').checked=true;render()})
+      })
+      art+=label(x,336,14,'从顶部下滑可临时查看状态栏。收起详情后，视频按原比例贴边显示。',gray)
+    }else{
+      note='点默认画质可展开同排的三个选项。下方开关可整行点按。'
+      art+=rect(x,66,a,52,card,12)+label(x+16,98,16,'默认画质')+end(x+a-16,98,16,quality,pink)
+      hit('默认画质',x,66,a,52,()=>{picking=!picking;render()})
+      if(picking)seg(128,['480P','720P','1080P'],quality,v=>{quality=v;picking=false;render()})
+      Object.entries(toggles).forEach(([name,on],i)=>toggle(128+(picking?58:0)+62*i,name,on,()=>{toggles[name]=!on;render()}))
+    }
+
+  }else{
+    summary='我的　·　已登录'
+    note='账号和常用入口在左侧，右侧浏览主页内容。昵称为 18 sp，顶部背景保留 96 dp。'
+    const rail=w>=1000?380:356,x=rail+24,a=w-x-12
+    art+=rect(0,0,w,160,'#203345')
+    art+='<path d="M0 136L146 78 300 134 470 89 581 118 686 59 850 138 1056 94 1280 144V160H0Z" fill="#2a4352"/>'
+    art+=label(18,39,22,'←')+label(60,39,20,'我的')
+    const icons=['M1 1a7 7 0 1 0 .01 0M5 13l6 6','M-9 3H9V17H-9ZM-9 3L0 10 9 3','M-7 8H7V19H-7ZM-4 8V4q4-7 8 0v4','M-6 1a4 4 0 1 0 .01 0M-13 18q6-13 13 0M6 5v9m-4-4h8','M0 0a10 10 0 1 0 10 14Q-3 15 0 0Z','M0 6a4 4 0 1 0 .01 0M0 1a9 9 0 1 0 .01 0M0 -2v3m0 18v3M9 10h3m-24 0h3M6 4l3-3m-18 18 3-3M6 16l3 3M-9 1l3 3','M0 3v1m0 5v1m0 5v1']
+    icons.forEach((d,j)=>{art+='<path transform="translate('+(w-315+48*j)+' 21)" d="'+d+'" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/>'})
+    back()
+    hit('打开设置',w-99,8,48,48,()=>go('display'))
+    art+='<circle cx="54" cy="112" r="35" fill="#ffd7ba" stroke="white" stroke-width="1.5"/><path d="M21 123L48 101 58 112 70 103 86 126Q55 170 21 123Z" fill="#29696e"/><circle cx="61" cy="90" r="8" fill="#f5966e"/>'
+    art+=label(100,109,18,'旅途观察员')+rect(202,94,34,18,'#9a5734',4)+label(208,107,11,'LV 5')+label(100,133,12,'UID 100086',gray)
+    art+=rect(20,166,rail-16,114,card,12)
+    ;['动态','关注','粉丝'].forEach((t,i)=>{
+      const u=32+(i+.5)*(rail-80)/3
+      art+=centered(u,193,16,[38,216,54][i])+centered(u,211,12,t,gray)
+    })
+    art+=label(rail-34,201,18,'⌄',gray)+rect(32,224,rail-40,.8,'#344154')
+    art+=label(32,246,12,'硬币 128')+end(rail-95,246,11,'经验 8240/28800')+rect(32,257,rail-128,4,'#45505d',2)+rect(32,257,(rail-128)*.29,4,pink,2)+label(rail-54,256,20,'▧')
+    ;['历史','订阅','稍后再看'].forEach((t,i)=>{
+      const b=(rail-32)/3,u=20+i*(b+8)
+      art+=rect(u,288,b,62,card,12)+rect(u+b/2-14,295,28,28,accent,14)+centered(u+b/2,315,17,['↺','☆','◷'][i],pink)+centered(u+b/2,341,12,t)
+    })
+    art+=rect(20,358,rail-16,60,card,12)+label(34,382,14,'阅读与观看统计')+label(34,403,12,'时长趋势、常看 UP 主、往日拾遗与完结纪念',gray)
+    art+=label(20,449,14,'收藏')+end(rail,449,13,'全部',pink)
+    ;['旅行日记','收藏夹'].forEach((t,i)=>{const b=(rail-24)/2,u=20+i*(b+8);art+=rect(u,462,b,48,card,10)+label(u+12,491,13,t)})
+    ;['主页','动态','投稿','收藏','番剧'].forEach((t,i)=>{
+      if(!i)art+=rect(x,166,a/5,37,'#28384a',15)
+      art+=centered(x+(i+.5)*a/5,190,15,t,i?'white':pink)
+    })
+    art+='<svg x="'+x+'" y="214" width="'+a+'" height="'+(h-214)+'" overflow="hidden">'
+    ;['最近投币的视频','最近点赞的视频','最近投稿'].forEach((t,i)=>{
+      const y=i*198
+      art+=label(16,y+26,14,t+'　'+[18,23,6][i])+end(a-16,y+26,13,'查看更多',pink)
+      for(let k=0;k<5;k++){
+        const u=16+172*k,j=(k+2*i)%6
+        art+=rect(u,y+48,160,136,card,10)+thumb(u,y+48,160,90,j)
+        art+=label(u+7,y+157,14,titles[j].slice(0,9)+'…')+label(u+7,y+175,12,times[j],gray)
+      }
+    })
+    art+='</svg>'
+  }
+  const status=top ? rect(144,0,2736,100,'#e6ebf1')+label(190,65,40,'12:47　　 4G',dark) : ''
+  $('preview').innerHTML=status+'<svg x="'+X+'" y="'+top+'" width="'+P+'" height="'+H+'" overflow="hidden"><g transform="scale('+scale+')">'+art+'</g></svg>'
+  $('size').textContent=summary
+  $('note').textContent=note
+}
+function go(page){view=page;picking=false;render()}
+topButtons.forEach(b=>b.onclick=()=>go(b.dataset.view))
+;['window','zoom','right','whole'].forEach(k=>$(k).onchange=()=>{
+  if(k==='right')$('whole').checked=true
+  render()
+})
+render()
+</script>
+</html>

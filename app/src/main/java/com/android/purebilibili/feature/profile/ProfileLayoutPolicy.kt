@@ -25,6 +25,12 @@ fun resolveProfileLayoutTokens(): ProfileLayoutTokens = ProfileLayoutTokens()
 
 fun resolveProfileCardTokens(): ProfileCardTokens = ProfileCardTokens()
 
+internal fun carProfileCardTokens(poster: Boolean): ProfileCardTokens = if (poster) {
+    ProfileCardTokens(widthDp = 111, metadataHeightDp = 46)
+} else {
+    ProfileCardTokens(widthDp = 160, coverAspectRatio = 16f / 9f, metadataHeightDp = 46)
+}
+
 fun resolveProfileHeroHeightDp(
     screenHeightDp: Int,
     widthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact
@@ -51,8 +57,13 @@ fun resolveProfileTopBannerHeightDp(
 fun resolveProfileTabletWallpaperRevealHeightDp(
     useSplitLayout: Boolean,
     hasWallpaper: Boolean,
-    tokens: ProfileLayoutTokens = resolveProfileLayoutTokens()
-): Int = if (useSplitLayout && hasWallpaper) tokens.tabletWallpaperRevealHeightDp else 0
+    tokens: ProfileLayoutTokens = resolveProfileLayoutTokens(),
+    car: Boolean = false,
+): Int = when {
+    !useSplitLayout || !hasWallpaper -> 0
+    car -> 96
+    else -> tokens.tabletWallpaperRevealHeightDp
+}
 
 internal fun referenceProfileScreenHeightDp(widthSizeClass: WindowWidthSizeClass): Int {
     return when (widthSizeClass) {
@@ -74,6 +85,7 @@ fun resolveProfileCardHeightDp(cardTokens: ProfileCardTokens = resolveProfileCar
 
 // Shared geometry repair for both native and liquid-glass profiles, not a material override.
 internal const val PROFILE_EXPANDED_AVATAR_SIZE_DP = 96f
+internal const val CAR_PROFILE_AVATAR_SIZE_DP = 68f
 internal const val PROFILE_EXPANDED_AVATAR_TOP_DP = 35f
 internal const val PROFILE_EXPANDED_NAME_TOP_DP = 147.3f
 internal const val PROFILE_EXPANDED_NAME_SCALE = 1.12f

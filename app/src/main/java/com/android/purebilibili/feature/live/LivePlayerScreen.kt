@@ -571,6 +571,7 @@ private fun LiveRoomScreen(
     }
 
     val exoPlayer = rememberLivePlayer(roomId, miniPlayerManager)
+    com.android.purebilibili.core.car.CarFullscreenVideo(exoPlayer, isFullscreen)
     val backgroundSession = com.android.purebilibili.feature.video.player.rememberPlayerBackgroundPlaybackSession(exoPlayer, "live:$bilibiliRoomId")
     com.android.purebilibili.feature.video.screen.VideoDetailKeepScreenOnEffect(
         window = activity?.window,

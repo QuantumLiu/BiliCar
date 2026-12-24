@@ -5,6 +5,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ProfileLayoutPolicyTest {
+    @Test fun carProfileKeepsVerticalPostersAndWideVideoCovers() {
+        assertEquals(90f, resolveProfileCardCoverHeightDp(carProfileCardTokens(poster = false)))
+        assertEquals(148f, resolveProfileCardCoverHeightDp(carProfileCardTokens(poster = true)))
+        assertEquals(136f, resolveProfileCardHeightDp(carProfileCardTokens(poster = false)))
+    }
+
+    @Test fun carProfileLeavesRoomForQuickAccess() {
+        assertEquals(96, resolveProfileTabletWallpaperRevealHeightDp(true, true, car = true))
+        assertEquals(0, resolveProfileTabletWallpaperRevealHeightDp(true, false, car = true))
+        assertEquals(0, resolveProfileTabletWallpaperRevealHeightDp(false, true, car = true))
+        assertEquals(224, resolveProfileTabletWallpaperRevealHeightDp(true, true))
+    }
+
 
     @Test
     fun heroHeight_usesScreenFractionAndClamps() {

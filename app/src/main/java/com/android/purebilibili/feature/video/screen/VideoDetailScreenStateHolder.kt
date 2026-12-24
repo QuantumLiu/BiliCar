@@ -551,7 +551,9 @@ internal fun VideoDetailScreenStateHolder(
     val configuration = LocalConfiguration.current
     // 设置仍按生命周期实时收集；固定冷 Flow 身份，避免正文/播放状态重组时
     // 反复取消并重启 DataStore 映射与订阅。
-    val directPortraitEntryEnabledState = remember(context) {
+    val directPortraitEntryEnabledState = if (com.android.purebilibili.core.car.LocalTk400SafeArea.current) {
+        remember { mutableStateOf(false) }
+    } else remember(context) {
         com.android.purebilibili.core.store.SettingsManager.getAutoPortraitFullscreen(context)
     }.collectAsStateWithLifecycle(initialValue = false)
     val homeUpBadgesVisibleState = remember(context) {
@@ -890,7 +892,9 @@ internal fun VideoDetailScreenStateHolder(
             horizontalAdaptationEnabled = horizontalAdaptationEnabled.value,
             appOrientationPolicy = appOrientationPolicy,
         )
-    val useTabletLayout = appWindowAdaptiveInfo.shouldAvoidHinge || (
+    val carMode = com.android.purebilibili.core.car.LocalTk400SafeArea.current && !isPipMode
+    val carPane = remember(currentBvid, playbackTargetCid) { CarPlaybackPane() }
+    val useTabletLayout = carMode || appWindowAdaptiveInfo.shouldAvoidHinge || (
         effectiveHorizontalAdaptation && shouldUseLargeScreenVideoLayout(
             windowWidthDp = effectiveLayoutWidthDp,
             windowHeightDp = effectiveLayoutHeightDp,
@@ -1404,7 +1408,7 @@ internal fun VideoDetailScreenStateHolder(
         (knownVerticalVideo ?: (fullscreenRequest == VideoDetailFullscreenRequest.SingleVideoPortrait))
     val isOrientationDrivenFullscreen = playerPresentation.isOrientationDriven && !singleVideoPortraitFullscreen
     val orientationPolicyDevice = isOrientationDrivenFullscreen
-    val isFullscreenMode = resolveVideoDetailFullscreenMode(
+    val isFullscreenMode = !carMode && resolveVideoDetailFullscreenMode(
         isOrientationDrivenFullscreen = isOrientationDrivenFullscreen,
         isLandscape = isLandscape,
         userRequestedFullscreen = userRequestedFullscreen,
@@ -2081,6 +2085,9 @@ internal fun VideoDetailScreenStateHolder(
         relatedPublicationAllowed = entryTransitionFinished &&
             (entryRelatedReady || uiState is VideoPlaybackUiState.Error),
         playbackSessionActive = playbackSessionActiveForMorph,
+    )
+    com.android.purebilibili.core.car.CarFullscreenVideo(
+        playerState.player, isVisible && !isPipMode && isFullscreenMode && !isPortraitFullscreen
     )
     VideoDetailFullscreenPositionRestore(
         player = playerState.player,
@@ -2827,7 +2834,9 @@ internal fun VideoDetailScreenStateHolder(
             latestOnImmersivePlaybackChangedState = latestOnImmersivePlaybackChangedState,
         )
     }
-    val toggleFullscreen = { changeFullscreen(ContinuousPlayerTransitionEvent.Toggle) }
+    val toggleFullscreen = {
+        if (carMode) carPane.toggle() else changeFullscreen(ContinuousPlayerTransitionEvent.Toggle)
+    }
 
     VideoDetailRestoreInlineInputAfterFullscreen(
         currentBvid = currentBvid,
@@ -3217,7 +3226,20 @@ internal fun VideoDetailScreenStateHolder(
             geometry = largeScreenGeometry,
         )
         val fullscreenMotion = largeScreenInWindowFullscreenMotion.takeIf { usesLargeScreenFullscreenHost }
-        if (isFullscreenMode || pipPlayerOnlyLayer) {
+        if (carMode) {
+            CarPlaybackScreen(
+                carPane, isVisible, playerState.player,
+                detailContentState ?: (uiState as? VideoPlaybackUiState.Success),
+                engagementState, engagementActions, playbackActions, commentStateHandle, commentActions,
+                subReplyStateHandle,
+            ) { width ->
+                continuousPlayerContent(
+                    ContinuousPlayerHostLayout(
+                        Modifier.fillMaxSize(), width, continuousPlayerUnitState, continuousPlayerUnitState, false
+                    )
+                )
+            }
+        } else if (isFullscreenMode || pipPlayerOnlyLayer) {
                 // 视图复用不受动画、设备方向策略或分屏开关影响。
                 // 只移动现有播放器；避免 BoxWithConstraints 子组合边界导致 movableContentOf 卸载重建。
                 // 无可用上下分区的物理遮挡铰链：媒体收进首个安全区，不跨缝。

@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.sp
 import com.android.purebilibili.R
 import com.android.purebilibili.core.ui.rememberAppCoinIcon
 import com.android.purebilibili.core.ui.rememberAppCommentIcon
-import com.android.purebilibili.core.ui.rememberAppDownloadIcon
 import com.android.purebilibili.core.ui.rememberAppLikeFilledIcon
 import com.android.purebilibili.core.ui.rememberAppLikeIcon
 import com.android.purebilibili.core.ui.rememberAppShareIcon
@@ -66,7 +65,6 @@ import com.android.purebilibili.feature.video.ui.feedback.VideoActionCountText
 import com.android.purebilibili.feature.video.ui.feedback.shouldAnimateVideoActionActivation
 import kotlinx.coroutines.launch
 import com.android.purebilibili.feature.video.ui.feedback.rememberVideoTriplePressState
-import com.android.purebilibili.feature.video.ui.feedback.downloadActionAnchor
 import com.android.purebilibili.feature.video.ui.feedback.favoriteActionAnchor
 import com.android.purebilibili.feature.video.ui.feedback.likeBurstAnchor
 import com.android.purebilibili.feature.video.ui.feedback.resolveVideoDetailActionActiveColors
@@ -97,7 +95,7 @@ internal fun resolveVideoDetailShareActionText(
     }
 }
 
-internal const val VIDEO_DETAIL_BASE_ACTION_COUNT = 7
+internal const val VIDEO_DETAIL_BASE_ACTION_COUNT = 6
 
 internal fun resolveVideoDetailActionRowItemSpacing(actionCount: Int): Dp {
     return if (actionCount >= 6) 0.dp else 2.dp
@@ -174,8 +172,7 @@ fun ActionButtonsRow(
 
     val shareIcon = rememberAppShareIcon()
     val watchLaterIcon = rememberAppWatchLaterIcon()
-    val downloadIcon = rememberAppDownloadIcon()
-    val actionCount = VIDEO_DETAIL_BASE_ACTION_COUNT + if (showCommentAction) 1 else 0 // like/dislike/coin/fav/share/watchLater/cache[+comment]
+    val actionCount = VIDEO_DETAIL_BASE_ACTION_COUNT + if (showCommentAction) 1 else 0
     val itemSpacing = resolveVideoDetailActionRowItemSpacing(actionCount)
     val buttonHorizontalPadding = resolveVideoDetailActionButtonHorizontalPadding(actionCount)
 
@@ -376,35 +373,6 @@ fun ActionButtonsRow(
                 )
             }
 
-            //  Download
-            val downloadText = when {
-                downloadProgress >= 1f -> stringResource(R.string.w10v_cached_short)
-                downloadProgress >= 0f -> "${(downloadProgress * 100).toInt()}%"
-                else -> stringResource(R.string.w10v_cache_short)
-            }
-            val isDownloaded = downloadProgress >= 1f
-            val isDownloading = downloadProgress in 0f..0.99f
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(modifier = Modifier.downloadActionAnchor()) {
-                    BiliActionButton(
-                        icon = if (isDownloaded) Icons.Outlined.Check else downloadIcon,
-                        text = downloadText,
-                        isActive = isDownloaded || isDownloading,
-                        activeColor = if (isDownloaded) {
-                            activeColors.downloaded
-                        } else {
-                            activeColors.downloadInProgress
-                        },
-                        onClick = onDownloadClick,
-                        horizontalPadding = buttonHorizontalPadding
-                    )
-                }
-            }
 
         }
     }
