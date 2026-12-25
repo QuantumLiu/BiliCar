@@ -94,12 +94,8 @@ BiliPai_BusinessCode_Backup/
 # Local icon references used during UI icon planning
 /icons/
 
-# Docs / plans should not be pushed
-docs/
+# Keep module-local docs and loose Markdown private by default
 **/docs/
-docs/plans/
-**/docs/plans/
-docs/releases/raw/
 report.md
 *.md
 !llms.txt
@@ -108,25 +104,16 @@ report.md
 !AGENTS.md
 !CHANGELOG.md
 !miuix-navigation/UPGRADE_REVIEW.md
-!docs/
-docs/*
-!docs/GOOGLE_CAST_PLUGIN.md
-!docs/DLNA_CAST_PLUGIN.md
-!docs/android17-verification.md
-!docs/telegram-thanos-port.md
-!docs/performance/
-docs/performance/*
-!docs/video-startup-comparison.md
-!docs/recommendation-and-part-resume-analysis.md
-!docs/TV_ADAPTATION.md
-!docs/TK400-VALIDATION.md
-!docs/images/
-!docs/images/screenshot*.png
-!docs/wiki/
-!docs/wiki/*.md
-!docs/wiki/ui-design/
-!docs/wiki/ui-design/**/*.md
 .omx/
+
+# Project documentation is shared except local plans, captures and reports
+!/docs/
+!/docs/**/*.md
+/docs/**/*.ai.md
+/docs/**/report.md
+/docs/**/plans/
+/docs/releases/raw/
+/docs/performance/
 
 # Local-only design specifications and their repository validation test
 docs/wiki/ui-design/
@@ -209,4 +196,3 @@ docs-site/.vitepress/dist/
 !/output/pdf/
 /output/pdf/*
 !/output/pdf/TK400-UI-v0[5-9].html
-!docs/images/bilicar.svg
