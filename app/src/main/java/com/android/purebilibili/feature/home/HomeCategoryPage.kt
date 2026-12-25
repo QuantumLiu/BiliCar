@@ -749,10 +749,20 @@ internal fun HomeCategoryPageContent(
     }
     // 低端机 / 计费网络只在组合期解析一次（并在网络切换时刷新），不要放进滚动路径。
     val coverPreloadDeviceProfile = rememberHomeCoverPreloadDeviceProfile()
+    val sharedTransitionScope = LocalSharedTransitionScope.current
+    val visibilityScope = LocalAnimatedVisibilityScope.current
+    val cardTransitionRunning = remember(sharedTransitionScope, visibilityScope) {
+        derivedStateOf {
+            returningFromDetail.value ||
+                sharedTransitionScope?.isTransitionActive == true ||
+                visibilityScope?.transition?.isRunning == true
+        }
+    }
     HomeFeedCoverPreload(
         videos = visibleGridVideos,
         visibleVideoRange = visibleVideoRange,
         isScrolling = cardScrolling,
+        transitionRunning = cardTransitionRunning,
         gridState = gridState,
         columns = gridColumns,
         requestSpec = coverRequestSpec,
@@ -764,15 +774,6 @@ internal fun HomeCategoryPageContent(
         warmCoverTint = displayMode != 1 && LocalHomeCardDynamicTintEnabled.current &&
             !wallpaperTintEnabled && !isGlobalWallpaperVisibleForHomeCard(),
     )
-    val sharedTransitionScope = LocalSharedTransitionScope.current
-    val visibilityScope = LocalAnimatedVisibilityScope.current
-    val cardTransitionRunning = remember(sharedTransitionScope, visibilityScope) {
-        derivedStateOf {
-            returningFromDetail.value ||
-                sharedTransitionScope?.isTransitionActive == true ||
-                visibilityScope?.transition?.isRunning == true
-        }
-    }
 
     Box(modifier = modifier) {
         val popularMotionGroup = LocalNavigationControlMotionGroup.current
@@ -882,8 +883,10 @@ internal fun HomeCategoryPageContent(
                 }
                 if (todayWatchEnabled) {
                     item(key = "home_today_watch", fullLine = true) {
-                        val imageWorkAllowed = pageImageWorkAllowed && visualWorkActive &&
-                            "home_today_watch" in visibleLazyItemKeys.value
+                        val todayWatchVisible by remember(visibleLazyItemKeys) {
+                            derivedStateOf { "home_today_watch" in visibleLazyItemKeys.value }
+                        }
+                        val imageWorkAllowed = pageImageWorkAllowed && visualWorkActive && todayWatchVisible
                         CompositionLocalProvider(LocalPageImageLoadingAllowed provides imageWorkAllowed) {
                             TodayWatchPlanCard(
                                 selectedMode = todayWatchMode,
@@ -1360,7 +1363,9 @@ private fun HomeCategoryHeroCarouselSlot(
     onVideoClick: (HomeVideoClickRequest) -> Unit,
     onGetPreviewUrl: suspend (String, Long) -> String?,
 ) {
-    val heroVisible = "home_hero_carousel" in visibleLazyItemKeys.value
+    val heroVisible by remember(visibleLazyItemKeys) {
+        derivedStateOf { "home_hero_carousel" in visibleLazyItemKeys.value }
+    }
     val heroWorkAllowed = pageImageWorkAllowed && heroVisible && visualWorkActive
     // Visible covers resume first; automatic motion shares the existing quiet window.
     val heroMotionAllowed = heroWorkAllowed && auxiliaryWorkAllowed.value &&

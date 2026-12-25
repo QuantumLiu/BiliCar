@@ -239,7 +239,11 @@
     <string name="onboarding_double_tap_like_title">双击点赞</string>
     <string name="onboarding_double_tap_like_description">双击画面快速点赞，可在设置中关闭</string>
     <string name="common_close">关闭</string>
-    <string name="user_agreement_title">BiliPai 用户协议与隐私政策</string>
+    <string name="user_agreement_title">BiliCar 用户协议与隐私政策</string>
+    <string name="user_agreement_section_driving_safety">车机使用安全提示与免责声明</string>
+    <string name="user_agreement_driving_driver">1. 驾驶人（主驾驶员）仅可在允许停车的安全地点将车辆停稳并完成驻车后使用本应用。起步前请停止使用并关闭驾驶人可见的视频画面。行驶、等红灯、堵车临停或使用辅助驾驶期间，均不得观看视频或操作本应用。</string>
+    <string name="user_agreement_driving_passenger">2. 乘客使用时不得遮挡驾驶人视线、分散其注意力或影响其听清车辆警报和道路提示。若可能影响驾驶安全，请立即停止使用。</string>
+    <string name="user_agreement_driving_liability">3. 请遵守当地交通法规和车辆安全要求，不得绕过车机安全限制。因违规使用或分心驾驶造成的交通违法、事故或损失，由相关责任人依法承担相应责任。法律规定开发者不得免除或限制的责任，不受本声明影响。</string>
     <string name="user_agreement_read_to_end">— 已阅读至协议末尾 —</string>
     <string name="user_agreement_read_to_end_action">请阅读至协议末尾</string>
     <string name="user_agreement_agree_continue">同意并继续</string>
@@ -261,7 +265,7 @@
     <string name="user_agreement_section_user_responsibility">四、用户行为与责任</string>
     <string name="user_agreement_user_responsibility_1">1. 您应遵守所在地区的法律法规及哔哩哔哩的用户协议，不得利用本应用从事任何违法或侵权行为。</string>
     <string name="user_agreement_user_responsibility_2">2. 未成年人应在监护人指导下使用本应用。</string>
-    <string name="user_agreement_user_responsibility_3">3. 本应用仅供学习交流与个人使用，因使用本应用产生的一切后果由您自行承担。</string>
+    <string name="user_agreement_user_responsibility_3">3. 本应用仅供学习交流与个人使用。</string>
     <string name="user_agreement_section_changes">五、协议的生效与变更</string>
     <string name="user_agreement_changes_1">本协议在您首次启动本应用并确认同意后生效。开发者有权根据法律法规变化、产品更新或运营需要随时对本协议进行修改、补充或更新，修改后的协议将随应用版本发布并在应用内展示；协议更新后应用会重新征求您的同意。若您不同意更新后的协议，应立即停止使用并卸载本应用；若您在协议更新后继续使用本应用，即视为您已接受修改后的协议。请您定期查阅本协议以了解最新内容。</string>
     <string name="user_agreement_telemetry_section_title">诊断与统计偏好（可选）</string>

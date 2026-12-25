@@ -79,7 +79,7 @@ internal fun CarSettings(back: () -> Unit, appearance: () -> Unit, playback: () 
                         1 -> DisplayOptions(display)
                         2 -> PlaybackOptions()
                         3 -> {
-                            Text("BiliCar    ·    TK400    /    UI V0.8", color = secondary, fontSize = 16.sp)
+                            Text("BiliCar    ·    TK400    /    V0.9.1", color = secondary, fontSize = 16.sp)
                             Option("开源许可", "›", licenses)
                         }
                     }

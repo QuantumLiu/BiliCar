@@ -63,6 +63,7 @@ internal fun resolveHomeCoverVisibleRowCount(visibleItemCount: Int, columns: Int
 internal data class HomeCoverScrollMotion(
     val scrolling: Boolean,
     val direction: HomeScrollDirection,
+    val highPriorityMotionActive: Boolean = false,
 )
 
 /** 列表或尺寸变化会替换请求；滚动只更新窗口，不中断已开始的图片解码。 */
@@ -79,6 +80,7 @@ internal fun HomeFeedCoverPreload(
     isMeteredNetwork: Boolean,
     aheadCount: Int,
     isScrolling: State<Boolean>? = null,
+    transitionRunning: State<Boolean>? = null,
     imageLoader: ImageLoader? = null,
     warmCoverTint: Boolean = false,
 ) {
@@ -101,6 +103,7 @@ internal fun HomeFeedCoverPreload(
         gridState,
         visibleVideoRange,
         isScrolling,
+        transitionRunning,
         videos,
         requestSpec,
         enabled,
@@ -127,6 +130,7 @@ internal fun HomeFeedCoverPreload(
                                 gridState.lastScrolledForward -> HomeScrollDirection.FORWARD
                                 else -> HomeScrollDirection.IDLE
                             },
+                            highPriorityMotionActive = transitionRunning?.value == true,
                         )
                     },
                     visibleVideoRange = visibleVideoRange,
@@ -180,9 +184,33 @@ internal suspend fun produceHomeCoverPreloadWindows(
     isMeteredNetwork: Boolean,
     maxItems: Int,
     windowFlow: MutableStateFlow<HomeCoverPreloadWindow>,
+    uptimeMillis: () -> Long = { System.nanoTime() / 1_000_000L },
 ) {
     snapshotFlow(motion).collectLatest { movement ->
+        var previousAnchorIndex: Int? = null
+        var previousSampleMs = 0L
+        var speedTier = HomeScrollSpeedTier.IDLE
         snapshotFlow { visibleVideoRange.value }.collect { visible ->
+            val nowMs = uptimeMillis()
+            val anchor = visible?.first
+            val rowsPerSec = if (movement.scrolling && anchor != null && previousAnchorIndex != null) {
+                resolveHomeScrollRowsPerSecond(
+                    previousAnchorIndex = previousAnchorIndex!!,
+                    currentAnchorIndex = anchor,
+                    columns = columns,
+                    elapsedMillis = nowMs - previousSampleMs,
+                )
+            } else {
+                0f
+            }
+            speedTier = resolveHomeScrollSpeedTier(
+                isScrolling = movement.scrolling,
+                rowsPerSecond = rowsPerSec,
+                previousTier = speedTier,
+            )
+            previousAnchorIndex = anchor
+            previousSampleMs = nowMs
+
             windowFlow.value = resolveHomeCoverPreloadWindow(
                 visibleVideoRange = visible,
                 totalItemCount = totalItemCount,
@@ -194,6 +222,8 @@ internal suspend fun produceHomeCoverPreloadWindows(
                 isLowRamDevice = isLowRamDevice,
                 isMeteredNetwork = isMeteredNetwork,
                 maxItems = maxItems,
+                suspendForFastFlingOrMotion = movement.highPriorityMotionActive ||
+                    speedTier == HomeScrollSpeedTier.FAST_FLING,
             )
             if (movement.scrolling) delay(HOME_COVER_PRELOAD_SCROLL_THROTTLE_MS)
         }

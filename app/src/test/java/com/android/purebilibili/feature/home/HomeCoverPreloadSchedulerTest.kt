@@ -21,6 +21,35 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeCoverPreloadSchedulerTest {
     @Test
+    fun fastFlingThenTransitionKeepsPreloadsPausedUntilIdle() = runTest {
+        val visible = mutableStateOf<IntRange?>(0..5)
+        val motion = mutableStateOf(HomeCoverScrollMotion(true, HomeScrollDirection.FORWARD))
+        val windows = MutableStateFlow(HomeCoverPreloadWindow())
+        val producer = launch {
+            produceHomeCoverPreloadWindows(
+                motion = { motion.value }, visibleVideoRange = visible, visibleItemCount = { 6 },
+                totalItemCount = 60, columns = 3, isLowRamDevice = false, isMeteredNetwork = false,
+                maxItems = 12, windowFlow = windows, uptimeMillis = { testScheduler.currentTime },
+            )
+        }
+        runCurrent()
+        assertFalse(windows.value.isEmpty)
+        Snapshot.withMutableSnapshot { visible.value = 9..14 }
+        advanceTimeBy(HOME_COVER_PRELOAD_SCROLL_THROTTLE_MS)
+        runCurrent()
+        assertTrue(windows.value.isEmpty)
+        Snapshot.withMutableSnapshot {
+            motion.value = motion.value.copy(scrolling = false, highPriorityMotionActive = true)
+        }
+        runCurrent()
+        assertTrue(windows.value.isEmpty)
+        Snapshot.withMutableSnapshot { motion.value = motion.value.copy(highPriorityMotionActive = false) }
+        runCurrent()
+        assertFalse(windows.value.isEmpty)
+        producer.cancelAndJoin()
+    }
+
+    @Test
     fun reversingWithinTheSameRowAndStoppingBypassesTheScrollThrottle() = runTest {
         val visible = mutableStateOf<IntRange?>(10..13)
         val motion = mutableStateOf(HomeCoverScrollMotion(true, HomeScrollDirection.FORWARD))

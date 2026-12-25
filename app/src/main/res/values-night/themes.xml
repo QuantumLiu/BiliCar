@@ -2,11 +2,9 @@
 <resources>
     <!-- 🎀 BiliPai 品牌色 (深色模式也使用相同品牌色) -->
     <color name="bili_pink">#FB7299</color>
-    <color name="splash_background">#121212</color>
     
     <!-- 🌙 启动屏主题 (深色模式) - 使用深色背景 -->
     <style name="Theme.PureBiliBili" parent="Theme.SplashScreen.IconBackground">
-        <!-- 🎨 Splash Screen 背景色 - 深色模式使用黑色 -->
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_bilicar</item>
         <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>

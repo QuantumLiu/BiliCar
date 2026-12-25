@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiliCar V0.9 · 性能优化评审</title>
+<style>
+body{background:#e9edf2;color:#253142;font:16px/1.6 system-ui;margin:5vw auto;width:min(94%,1100px)}
+h1{font-size:24px;margin-bottom:0}p{margin:8px 0 18px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:18px}
+figure{margin:0}div{display:grid;place-items:center;aspect-ratio:8/3;border-radius:12px;background:#fff}figure+figure div{background:#101419}img{width:11%}figcaption{margin:8px 0 16px;font-weight:600}
+section{padding:20px;background:white;border-radius:14px;margin-top:20px}h2{font-size:19px;margin:0 0 12px}
+.screen{background:#101419;aspect-ratio:2736/980;display:flex;justify-content:flex-end;border-radius:8px;overflow:hidden;align-items:stretch}
+.screen span{display:grid;place-items:center;background:#283c54;color:white;font-size:clamp(11px,1.5vw,16px)}
+.screen .rail{width:26.316%;background:#394450}.screen .movie{width:50.95%}
+.screen .list{width:63.67%;background:#215b52}a{color:#215b52}
+</style>
+<h1>BiliCar V0.9 · 性能优化评审</h1>
+<p>设计示意，非运行截图。沿用 <a href="TK400-UI-v08.html">V0.8 横向导航和三列布局</a>。</p>
+<section><h2>从播放详情返回列表</h2>
+<main><figure><div class="screen"><span class="movie">16∶9 视频</span><span class="rail">详情栏</span></div><figcaption>详情展开 · 右对齐</figcaption></figure>
+<figure><div class="screen"><span class="list">列表 · 1742 px</span></div><figcaption>返回列表 · 保持原宽和靠边位置</figcaption></figure></main>
+<p>以 2736 × 980 可用区域、180% 缩放为例。播放条接管时沿用封面，跳过视频截帧。全屏时第一次返回仍只展开详情。</p>
+<p>首页快速滑动和转场期间暂停额外封面预载。搜索视频有筛选且结果为空时，可点「清除筛选条件」重新搜索。</p></section>
+<section><h2>开屏底色对照</h2>
+<p>宽屏车机设计示意，非运行截图。仅对比底色，图标尺寸及蒙版由系统决定。</p>
+<main><figure><div><img src="../../docs/images/bilicar.svg" alt="BiliCar 小车"></div><figcaption>原版 · 日间白底</figcaption></figure>
+<figure><div><img src="../../docs/images/bilicar.svg" alt="BiliCar 小车"></div><figcaption>调整后 · 日夜统一 #101419</figcaption></figure></main>
+<p>系统开屏、主窗口初始背景和自定义开屏图片加载底色保持一致。用户选择的壁纸及进入应用后的主题保持原样。</p></section></html>

@@ -299,7 +299,7 @@ internal fun applyPlayerViewResizeMode(
         val surfaceView = playerView.videoSurfaceView as? android.view.SurfaceView
         if (surfaceView != null && !surfaceView.hasPausedSurfaceSize()) {
             val frame = surfaceView.holder.surfaceFrame
-            if (frame.width() > 0 && frame.height() > 0 &&
+            if (frame != null && frame.width() > 0 && frame.height() > 0 &&
                 (frame.width() != surfaceView.width || frame.height() != surfaceView.height)
             ) {
                 (playerView.parent as? android.view.View)?.requestLayout()

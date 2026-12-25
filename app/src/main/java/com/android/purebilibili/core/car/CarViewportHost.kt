@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -117,6 +119,21 @@ internal fun CarBrowsePane(content: @Composable () -> Unit) {
     )
 }
 
+// During a video transition the outer host can grow to the whole safe area.
+// Keep the outgoing/incoming list measured at its original physical width.
+private val LocalBrowseWidth = staticCompositionLocalOf { 0 }
+
+@Composable
+internal fun CarListViewport(content: @Composable () -> Unit) {
+    val right = LocalCarDisplay.current?.right == true
+    val width = with(LocalDensity.current) { LocalBrowseWidth.current.toDp() }
+    Box(Modifier.fillMaxSize(), contentAlignment = if (right) AbsoluteAlignment.TopRight else AbsoluteAlignment.TopLeft) {
+        Box(Modifier.widthIn(max = width).fillMaxSize().clipToBounds(), propagateMinConstraints = true) {
+            content()
+        }
+    }
+}
+
 @Composable
 internal fun CarViewportHost(pip: Boolean, content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -171,6 +188,7 @@ internal fun CarViewportHost(pip: Boolean, content: @Composable () -> Unit) {
             CompositionLocalProvider(
                 LocalCarDisplay provides display,
                 LocalTk400SafeArea provides tk,
+                LocalBrowseWidth provides if (tk) carViewport(w, h, false, statusBarVisible = statusVisible).width else 0,
                 LocalHideGlobalStatusBar provides hideStatus,
                 LocalDensity provides uiDensity,
                 LocalConfiguration provides paneConfig,

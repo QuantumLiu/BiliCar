@@ -1958,6 +1958,13 @@ internal fun DynamicList(
         }
     }
     val wallpaperCardColor = rememberDynamicWallpaperColor()
+    val dynamicFeedContext = LocalContext.current
+    val showDynamicDisputeWarning by remember(dynamicFeedContext) {
+        com.android.purebilibili.core.store.ContentDisplaySettings.observe(
+            dynamicFeedContext,
+            com.android.purebilibili.core.store.ContentDisplaySettings.DYNAMIC_WARNING,
+        )
+    }.collectAsStateWithLifecycle(initialValue = false)
     val dynamicCard: @Composable (com.android.purebilibili.data.model.response.DynamicItem) -> Unit = { item ->
         val itemKey = "dynamic_${dynamicFeedItemKey(item)}"
         val inViewport by remember(visibleKeys, itemKey) {
@@ -2007,6 +2014,7 @@ internal fun DynamicList(
                 isLiked = likedDynamics.contains(item.id_str),
                 likeOverride = likeOverrides[item.id_str],
                 wallpaperColor = wallpaperCardColor,
+                showDisputeWarning = showDynamicDisputeWarning,
             ),
         )
         }

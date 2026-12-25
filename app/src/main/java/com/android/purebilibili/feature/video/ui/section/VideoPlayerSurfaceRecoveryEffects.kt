@@ -101,7 +101,7 @@ internal fun PausedVideoSurfaceSizeEffect(player: Player, view: PlayerView?, ide
                 return
             }
             if (surface.hasPausedSurfaceSize() || !holder.surface.isValid) return
-            val frame = holder.surfaceFrame
+            val frame = holder.surfaceFrame ?: return
             if (frame.width() <= 0 || frame.height() <= 0) return
             surface.setTag(tag, true)
             holder.setFixedSize(frame.width(), frame.height())

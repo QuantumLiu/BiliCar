@@ -1954,7 +1954,7 @@ class MainActivity : AppCompatActivity() {
                             modifier = Modifier
                                 .fillMaxSize()
                                 .graphicsLayer { alpha = splashOverlayAlpha.value }
-                                .background(MaterialTheme.colorScheme.background)
+                                .background(androidx.compose.ui.res.colorResource(R.color.splash_background))
                         ) {
                             when (splashWallpaperLayout) {
                                 SplashWallpaperLayout.FULL_CROP -> {

@@ -9,13 +9,21 @@ data class UserAgreementSection(
     @StringRes val bodyLines: List<Int>,
 )
 
-const val USER_AGREEMENT_VERSION = 1
+const val USER_AGREEMENT_VERSION = 2
 
 object UserAgreementText {
     @StringRes
     val TITLE: Int = R.string.user_agreement_title
 
     val SECTIONS: List<UserAgreementSection> = listOf(
+        UserAgreementSection(
+            title = R.string.user_agreement_section_driving_safety,
+            bodyLines = listOf(
+                R.string.user_agreement_driving_driver,
+                R.string.user_agreement_driving_passenger,
+                R.string.user_agreement_driving_liability,
+            ),
+        ),
         UserAgreementSection(
             title = R.string.user_agreement_section_open_source,
             bodyLines = listOf(R.string.user_agreement_open_source_1, R.string.user_agreement_open_source_2),

@@ -2,11 +2,13 @@
 
 # BiliCar
 
-An unofficial Bilibili client for widescreen Android head units, based on [BiliPai](https://github.com/jay3-yy/BiliPai). The primary target is the 2880 × 1080 Coffee OS 2 display in the Tank 400. Use video features only while parked.
+An unofficial Bilibili client for widescreen Android head units, based on [BiliPai](https://github.com/jay3-yy/BiliPai). The primary target is the 2880 × 1080 Coffee OS 2 display in the Tank 400.
+
+**V0.9.1** (`0.15.1-tk400.9.1`, build 699) adds in-vehicle safety guidance and a disclaimer to the agreement. After upgrading, review and accept the revised terms while safely and legally parked. Drivers must not operate the app or watch videos while driving, stopped in traffic, waiting at a red light or using driver assistance. Passengers must avoid distracting the driver.
 
 The 16:9 browsing pane can sit on either side of the display. The app uses horizontal navigation and offers three interface scales. Build the arm64 debug APK with `./gradlew :app:assembleDebug`.
 
-[中文说明](README.md) · [Vehicle checks](docs/TK400-VALIDATION.md) · [V0.8 design preview](output/pdf/TK400-UI-v08.html)
+[中文说明](README.md) · [Release notes (Chinese)](CHANGELOG.md) · [Vehicle checks](docs/TK400-VALIDATION.md) · [V0.9 design preview](output/pdf/TK400-UI-v09.html)
 
 The original GPLv3 license applies. The following documentation, downloads and support channels refer to upstream BiliPai.
 

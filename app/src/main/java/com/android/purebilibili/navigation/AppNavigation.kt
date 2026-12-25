@@ -1333,6 +1333,13 @@ fun AppNavigation(
             val motion = miniPlayerMotion ?: return false
             val manager = miniPlayerManager ?: return false
             val player = manager.player ?: return false
+            // TK400 keeps the existing cover and audio session. No PixelCopy or frame barrier.
+            if (carWindow) {
+                if (!stillLeavingSource()) return false
+                motion.discardBackGesture()
+                onCommit(manager.prepareAudioNowPlayingForNavigationExit(videoKey.bvid))
+                return true
+            }
             val landing = NowPlayingBarLanding(videoKey.bvid, manager.currentCid) {
                 navigation3BackStack.lastOrNull() == targetKey && companionVideoDetailKey == null
             }
@@ -3083,7 +3090,7 @@ fun AppNavigation(
                 audioNowPlayingPrepared: Boolean = false,
                 popAction: () -> Unit,
             ) {
-                if (miniPlayerMotion?.handoff == null) {
+                if (miniPlayerMotion?.handoff == null && !(carWindow && audioNowPlayingPrepared)) {
                     markNavigation3VideoReturnBeforeBackAction(targetKey = targetKey)
                 } else {
                     navigation3ReturnSession = navigation3ReturnSession.clearReturning()
@@ -6195,7 +6202,13 @@ fun AppNavigation(
                                     (companionPlaybackIdentity?.first ?: companionVideoDetailKey?.bvid)
                                         .takeIf { companionSessionVisible && companionCanSplit },
                             ) {
-                                RenderNavigationContent(key)
+                                if (carWindow && !isPlayerDestinationKey(key)) {
+                                    com.android.purebilibili.core.car.CarListViewport {
+                                        RenderNavigationContent(key)
+                                    }
+                                } else {
+                                    RenderNavigationContent(key)
+                                }
                             }
                         }
                     }

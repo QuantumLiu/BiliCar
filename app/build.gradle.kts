@@ -157,8 +157,8 @@ android {
         targetSdk = 37
         // 版本名按发行计划确定；versionCode 每次发布单调 +1
         // 规范：docs/wiki/VERSIONING.md · 更新日志：CHANGELOG.md
-        versionCode = 697
-        versionName = "0.15.1-tk400.8"
+        versionCode = 699
+        versionName = "0.15.1-tk400.9.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -396,6 +396,7 @@ androidComponents {
 }
 
 kotlin {
+    jvmToolchain(21)
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
         // Kotlin 2.5.0 的并行 JVM IR 生成在本模块触发过 ArrayList 并发写入越界。

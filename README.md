@@ -2,9 +2,15 @@
 
 # BiliCar
 
-**面向宽屏 Android 车机的第三方哔哩哔哩客户端**，基于 [BiliPai](https://github.com/jay3-yy/BiliPai) 开发。当前适配重点是坦克 400 的 Coffee OS 2 横屏中控，参考设备运行 Android 9，分辨率为 2880 × 1080。请在停车后使用视频功能。
+**面向宽屏 Android 车机的第三方哔哩哔哩客户端**，基于 [BiliPai](https://github.com/jay3-yy/BiliPai) 开发。当前适配重点是坦克 400 的 Coffee OS 2 横屏中控，参考设备运行 Android 9，分辨率为 2880 × 1080。驾驶人仅可在合法、安全的地点停稳并完成驻车后使用。乘客使用时不得影响驾驶安全。
 
-[English](README_EN.md) · [车机验收清单](docs/TK400-VALIDATION.md) · [V0.8 中文交互评审稿](output/pdf/TK400-UI-v08.html)（下载仓库后用浏览器打开，属于设计示意）
+[English](README_EN.md) · [版本更新说明](CHANGELOG.md) · [车机验收清单](docs/TK400-VALIDATION.md) · [V0.9 设计评审稿](output/pdf/TK400-UI-v09.html)
+
+## BiliCar V0.9.1
+
+**升级后请在安全驻车时阅读并确认新版协议。** 协议开头新增车机安全提示与免责声明，说明驾驶人和乘客的使用要求。等红灯、堵车临停或使用辅助驾驶时，驾驶人仍不得观看视频或操作本应用。此次更新沿用原有确认流程，未增加车速检测或播放限制。
+
+从 V0.8 升级的用户还会获得 V0.9 的改进。返回列表时，播放条可直接沿用封面，列表保持原有宽度。首页快速滑动时暂停额外的封面预载，日夜开屏统一使用深色背景。
 
 ## 宽屏布局
 
@@ -14,7 +20,9 @@
 
 ## 获取与构建
 
-当前版本为 `0.15.1-tk400.8`（697）。使用 JDK 17 和项目要求的 Android SDK，在仓库根目录运行 `./gradlew :app:assembleDebug`，Windows 使用 `gradlew.bat :app:assembleDebug`。在 `app/build/outputs/apk/debug/` 中查找 arm64-v8a 调试包。覆盖安装需要相同包名和签名。仓库不包含调试密钥或本地 APK。
+应用版本为 `0.15.1-tk400.9.1`，版本码为 `699`。覆盖安装需要相同的包名和签名。仓库不包含调试密钥或本地 APK。
+
+准备 Android SDK 和 JDK 21 工具链后，在仓库根目录运行 `./gradlew :app:assembleDebug`，Windows 使用 `gradlew.bat :app:assembleDebug`。arm64-v8a 调试包位于 `app/build/outputs/apk/debug/`。
 
 本分支沿用上游的 GPLv3 许可，感谢原作者和贡献者。下文保留上游项目介绍，其中下载、更新、支持渠道和截图均属于原版 BiliPai，车机版以本节和验收清单为准。
 

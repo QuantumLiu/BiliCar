@@ -100,6 +100,7 @@ open class VideoActivity : FragmentActivity() {
     private var finishingBvid: String? = null
     private var finishingPlayer: androidx.media3.common.Player? = null
     private var finishingAudioNowPlayingPrepared = false
+    private var carWindow = false
     private var windowReturnCapture: VideoMiniPlayerMotion? = null
     private var capturingNowPlayingReturn = false
     private var officialReturnMotionEnabled = true
@@ -466,9 +467,12 @@ open class VideoActivity : FragmentActivity() {
                         null
                     }
                 }
-                DisposableEffect(returnCapture) {
+                val tk400 = com.android.purebilibili.core.car.LocalTk400SafeArea.current
+                DisposableEffect(returnCapture, tk400) {
+                    carWindow = tk400
                     windowReturnCapture = returnCapture
                     onDispose {
+                        carWindow = false
                         if (windowReturnCapture === returnCapture) windowReturnCapture = null
                     }
                 }
@@ -754,10 +758,16 @@ open class VideoActivity : FragmentActivity() {
         val bvid = manager.currentBvid ?: return false
         if (!manager.canPrepareAudioNowPlayingForNavigationExit(bvid)) return false
         val player = manager.player ?: return false
-        if (!capture.hasReturnSource(player)) return false
         val landing = SystemVideoCardTransition.createNowPlayingLanding(this, bvid, manager.currentCid)
             ?: return false
 
+        if (carWindow) {
+            if (currentOwnedVideoBvid != bvid) return false
+            if (!manager.prepareAudioNowPlayingForNavigationExit(bvid)) return false
+            finishPlaybackWindow(appOwnsReturn = true)
+            return true
+        }
+        if (!capture.hasReturnSource(player)) return false
         capturingNowPlayingReturn = true
         lifecycleScope.launch {
             try {
