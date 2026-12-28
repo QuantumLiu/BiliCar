@@ -8,7 +8,7 @@
     <!-- 与车机导航底色一致，避免浅色模式冷启动时闪白。 -->
     <style name="Theme.PureBiliBili" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_bilicar</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/bilicar_splash</item>
         <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
         <!-- ⏱️ 图标动画时长 -->
         <item name="windowSplashScreenAnimationDuration">300</item>
@@ -17,7 +17,7 @@
     </style>
 
     <style name="Theme.PureBiliBili.Splash.BlueSnowMaid" parent="Theme.PureBiliBili">
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_bilicar</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/bilicar_splash</item>
     </style>
 
     <style name="Theme.PureBiliBili.Splash.BlueSnowMaidAnnouncement" parent="Theme.PureBiliBili">

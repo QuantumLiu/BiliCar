@@ -2,7 +2,13 @@
 
 # BiliCar
 
+[Download signed APKs](https://github.com/QuantumLiu/BiliCar/releases) · [Report an issue](https://github.com/QuantumLiu/BiliCar/issues) · [中文说明](README.md)
+
 An unofficial Bilibili client for widescreen Android head units, based on [BiliPai](https://github.com/jay3-yy/BiliPai). The primary target is the 2880 × 1080 Coffee OS 2 display in the Tank 400.
+
+Development now continues in [QuantumLiu/BiliCar](https://github.com/QuantumLiu/BiliCar). Some features use Bilibili web APIs. Download the arm64-v8a release APK for Android 8.0 or later. The signing certificate matches the V0.9.1 release, so you can upgrade in place from the signed release.
+
+**V0.9.2** (`0.15.1-tk400.9.2`, build 700) adds padding to the splash icon. Under Settings → Display, you can center playback and request that the system hide the Dock when the details panel closes. Both options default to off. Some head units keep the Dock visible.
 
 **V0.9.1** (`0.15.1-tk400.9.1`, build 699) adds in-vehicle safety guidance and a disclaimer to the agreement. After upgrading, review and accept the revised terms while safely and legally parked. Drivers must not operate the app or watch videos while driving, stopped in traffic, waiting at a red light or using driver assistance. Passengers must avoid distracting the driver.
 

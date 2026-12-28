@@ -79,7 +79,7 @@ internal fun CarSettings(back: () -> Unit, appearance: () -> Unit, playback: () 
                         1 -> DisplayOptions(display)
                         2 -> PlaybackOptions()
                         3 -> {
-                            Text("BiliCar    ·    TK400    /    V0.9.1", color = secondary, fontSize = 16.sp)
+                            Text("BiliCar    ·    TK400    /    V0.9.2", color = secondary, fontSize = 16.sp)
                             Option("开源许可", "›", licenses)
                         }
                     }
@@ -125,7 +125,15 @@ private fun DisplayOptions(display: CarDisplay) {
             }
         }
     }
-    Text("从顶部下滑可临时查看状态栏。收起详情后，视频按原比例贴边显示。", color = secondary, fontSize = 14.sp, lineHeight = 20.sp)
+    Text("从顶部下滑可临时查看状态栏。", color = secondary, fontSize = 14.sp, lineHeight = 20.sp)
+    Toggle("全屏居中播放", display.centerFullscreen) {
+        display.selectCenterFullscreen(!display.centerFullscreen)
+    }
+    Text("收起详情和评论后，视频按原比例居中。展开后恢复靠左或靠右。", color = secondary, fontSize = 14.sp, lineHeight = 20.sp)
+    Toggle("全屏隐藏 Dock 栏（实验）", display.hideFullscreenDock) {
+        display.selectHideFullscreenDock(!display.hideFullscreenDock)
+    }
+    Text("仅在全屏时尝试隐藏系统导航栏。部分车机不支持。", color = secondary, fontSize = 14.sp, lineHeight = 20.sp)
 }
 
 @Composable

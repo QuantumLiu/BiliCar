@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,16 +49,35 @@ import com.android.purebilibili.core.util.resolveWindowHeightSizeClass
 import com.android.purebilibili.core.util.resolveWindowWidthSizeClass
 import kotlin.math.roundToInt
 
+internal class CarPlaybackPane {
+    var open by mutableStateOf(true)
+    fun toggle() { open = !open }
+}
+
 internal class CarDisplay(context: Context) {
     private val prefs = context.getSharedPreferences("car_display", Context.MODE_PRIVATE)
     var right by mutableStateOf(prefs.getBoolean("right", false))
+        private set
+    var centerFullscreen by mutableStateOf(prefs.getBoolean("center_fullscreen", false))
+        private set
+    var hideFullscreenDock by mutableStateOf(prefs.getBoolean("hide_fullscreen_dock", false))
         private set
     var scalePercent by mutableStateOf(
         prefs.getInt("scale", DEFAULT_CAR_SCALE).takeIf { it in carScales } ?: DEFAULT_CAR_SCALE
     )
         private set
     var fullscreen by mutableStateOf<Pair<Any, Float>?>(null)
-    var videoOwner by mutableStateOf<Any?>(null)
+    var videoOwner by mutableStateOf<CarPlaybackPane?>(null)
+
+    fun selectCenterFullscreen(value: Boolean) {
+        centerFullscreen = value
+        prefs.edit().putBoolean("center_fullscreen", value).apply()
+    }
+
+    fun selectHideFullscreenDock(value: Boolean) {
+        hideFullscreenDock = value
+        prefs.edit().putBoolean("hide_fullscreen_dock", value).apply()
+    }
 
     fun selectRight(value: Boolean) {
         right = value
@@ -134,6 +156,7 @@ internal fun CarListViewport(content: @Composable () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun CarViewportHost(pip: Boolean, content: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -154,9 +177,15 @@ internal fun CarViewportHost(pip: Boolean, content: @Composable () -> Unit) {
         // Coffee OS can decline immersive mode. Honour the actual top inset in
         // that case, and never charge it twice on a pre-inset 980px window.
         val statusVisible = !hideStatus || WindowInsets.statusBars.getTop(density) > 0
+        // Some OEM docks never report insets. Only reclaim the left gutter if
+        // Android identifies a left navigation bar and reports it hidden.
+        val dockHidden = tk && display.hideFullscreenDock && display.videoOwner?.open == false &&
+            WindowInsets.navigationBarsIgnoringVisibility.getLeft(density, LayoutDirection.Ltr) > 0 &&
+            WindowInsets.navigationBars.getLeft(density, LayoutDirection.Ltr) == 0
         val bounds = if (active) carViewport(
             w, h, display.right, display.fullscreen?.second, statusVisible,
             useAllWidth = display.videoOwner != null,
+            dockHidden = dockHidden,
         ) else CarViewport(0, 0, w, h)
         val scale = if (tk) display.scalePercent / 100f else 1f
         val uiDensity = remember(density, scale) { density.withDensityScale(scale) }

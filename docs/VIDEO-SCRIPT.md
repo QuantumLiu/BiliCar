@@ -22,7 +22,7 @@
 | 定位 | 为 Android 宽屏车机设计的第三方哔哩哔哩客户端 |
 | 来源 | 基于开源项目 BiliPai 改造，部分功能使用哔哩哔哩网页版接口 |
 | 开源状态 | 项目已在 GitHub 开源 |
-| 项目地址 | github.com/QuantumLiu/BiliPai-ForCar |
+| 项目地址 | github.com/QuantumLiu/BiliCar |
 | 安全提示 | 驾驶员请在安全停车后使用 |
 
 ## 演示分镜

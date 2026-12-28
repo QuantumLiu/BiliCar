@@ -88,6 +88,7 @@ internal data class VideoDetailSystemBarsVisibilityPolicy(
 internal enum class VideoDetailHiddenSystemBars {
     NONE,
     STATUS_BARS,
+    NAVIGATION_BARS,
     SYSTEM_BARS
 }
 
@@ -109,6 +110,7 @@ internal fun resolveVideoDetailSystemBarsVisibilityPolicy(
     isPortraitFullscreen: Boolean = false,
     forceShowSystemBarsInPortrait: Boolean = false,
     hideGlobalStatusBar: Boolean = false,
+    hideCarDock: Boolean = false,
 ): VideoDetailSystemBarsVisibilityPolicy {
     if (!isScreenActive || isInPipMode) {
         return VideoDetailSystemBarsVisibilityPolicy(
@@ -140,7 +142,7 @@ internal fun resolveVideoDetailSystemBarsVisibilityPolicy(
     // above the inline player, so the system icons remain visible and readable.
     return VideoDetailSystemBarsVisibilityPolicy(
         hideStatusBars = hideGlobalStatusBar,
-        hideNavigationBars = false
+        hideNavigationBars = hideCarDock
     )
 }
 
@@ -157,7 +159,8 @@ internal fun resolveVideoDetailSystemBarsApplySpec(
 ): VideoDetailSystemBarsApplySpec {
     if (visibilityPolicy.hideNavigationBars) {
         return VideoDetailSystemBarsApplySpec(
-            hiddenBars = VideoDetailHiddenSystemBars.SYSTEM_BARS,
+            hiddenBars = if (visibilityPolicy.hideStatusBars) VideoDetailHiddenSystemBars.SYSTEM_BARS
+                else VideoDetailHiddenSystemBars.NAVIGATION_BARS,
             systemBarsBehavior = transientBarsBehavior,
             statusBarColor = blackColor,
             navigationBarColor = blackColor,
@@ -272,6 +275,10 @@ internal fun applyVideoDetailSystemBarsSpec(
     spec: VideoDetailSystemBarsApplySpec
 ) {
     when (spec.hiddenBars) {
+        VideoDetailHiddenSystemBars.NAVIGATION_BARS -> {
+            insetsController.show(WindowInsetsCompat.Type.statusBars())
+            insetsController.hide(WindowInsetsCompat.Type.navigationBars())
+        }
         VideoDetailHiddenSystemBars.SYSTEM_BARS -> {
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
         }

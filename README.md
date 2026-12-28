@@ -1,12 +1,20 @@
 <img src="docs/images/bilicar.svg" width="76" alt="BiliCar" />
 
-# BiliCar
+# BiliCar · 车机版哔哩哔哩
+
+[下载 Android 车机版 APK](https://github.com/QuantumLiu/BiliCar/releases) · [提交问题](https://github.com/QuantumLiu/BiliCar/issues) · [English](README_EN.md)
 
 **面向宽屏 Android 车机的第三方哔哩哔哩客户端**，基于 [BiliPai](https://github.com/jay3-yy/BiliPai) 开发。当前适配重点是坦克 400 的 Coffee OS 2 横屏中控，参考设备运行 Android 9，分辨率为 2880 × 1080。驾驶人仅可在合法、安全的地点停稳并完成驻车后使用。乘客使用时不得影响驾驶安全。
 
-[English](README_EN.md) · [版本更新说明](CHANGELOG.md) · [车机验收清单](docs/TK400-VALIDATION.md) · [V0.9 设计评审稿](output/pdf/TK400-UI-v09.html)
+项目现独立维护于 [QuantumLiu/BiliCar](https://github.com/QuantumLiu/BiliCar)。部分功能使用哔哩哔哩网页版接口。本项目与哔哩哔哩官方及车厂无隶属关系。
 
-## BiliCar V0.9.1
+[版本更新说明](CHANGELOG.md) · [车机验收清单](docs/TK400-VALIDATION.md) · [V0.9 设计评审稿](output/pdf/TK400-UI-v09.html)
+
+## BiliCar V0.9.2
+
+开屏图标增加留白，避免圆形遮罩裁掉车标。在「设置 → 显示」中可分别开启「全屏居中播放」和「全屏隐藏 Dock 栏（实验）」。两项默认关闭。收起详情和评论后生效，展开后恢复原来的布局。车机系统可能保留 Dock 栏。
+
+### 从 V0.9 及更早版本升级
 
 **升级后请在安全驻车时阅读并确认新版协议。** 协议开头新增车机安全提示与免责声明，说明驾驶人和乘客的使用要求。等红灯、堵车临停或使用辅助驾驶时，驾驶人仍不得观看视频或操作本应用。此次更新沿用原有确认流程，未增加车速检测或播放限制。
 
@@ -20,7 +28,11 @@
 
 ## 获取与构建
 
-应用版本为 `0.15.1-tk400.9.1`，版本码为 `699`。覆盖安装需要相同的包名和签名。仓库不包含调试密钥或本地 APK。
+从 [Releases](https://github.com/QuantumLiu/BiliCar/releases) 下载文件名以 `arm64-release.apk` 结尾的安装包，适用于 Android 8.0 及以上的 arm64-v8a 设备。可用同名 `.sha256` 文件校验下载内容。不同车型的安装权限和系统栏行为可能不同。
+
+应用版本为 `0.15.1-tk400.9.2`，版本码为 `700`。V0.9.2 沿用 V0.9.1 的正式签名，可直接覆盖安装正式签名版。调试包与正式包签名不同，无法相互覆盖。
+
+已有旧仓库的本地副本可执行 `git remote set-url origin https://github.com/QuantumLiu/BiliCar.git` 更新远程地址。
 
 准备 Android SDK 和 JDK 21 工具链后，在仓库根目录运行 `./gradlew :app:assembleDebug`，Windows 使用 `gradlew.bat :app:assembleDebug`。arm64-v8a 调试包位于 `app/build/outputs/apk/debug/`。
 

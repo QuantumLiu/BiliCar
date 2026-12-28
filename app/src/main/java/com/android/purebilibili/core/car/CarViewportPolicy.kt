@@ -59,9 +59,10 @@ internal fun carViewport(
     fullscreenRatio: Float? = null,
     statusBarVisible: Boolean = true,
     useAllWidth: Boolean = false,
+    dockHidden: Boolean = false,
 ): CarViewport {
     val tk400 = isTk400Window(width, height)
-    val left = if (tk400 && width == 2880) 144 else 0
+    val left = if (tk400 && width == 2880 && !dockHidden) 144 else 0
     val top = if (tk400 && height == 1080 && statusBarVisible) 100 else 0
     val available = width - left
     val h = height - top

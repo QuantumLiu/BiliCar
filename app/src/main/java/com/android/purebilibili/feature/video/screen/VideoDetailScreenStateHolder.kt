@@ -893,7 +893,9 @@ internal fun VideoDetailScreenStateHolder(
             appOrientationPolicy = appOrientationPolicy,
         )
     val carMode = com.android.purebilibili.core.car.LocalTk400SafeArea.current && !isPipMode
-    val carPane = remember(currentBvid, playbackTargetCid) { CarPlaybackPane() }
+    val carPane = remember(currentBvid, playbackTargetCid) {
+        com.android.purebilibili.core.car.CarPlaybackPane()
+    }
     val useTabletLayout = carMode || appWindowAdaptiveInfo.shouldAvoidHinge || (
         effectiveHorizontalAdaptation && shouldUseLargeScreenVideoLayout(
             windowWidthDp = effectiveLayoutWidthDp,
@@ -2934,6 +2936,8 @@ internal fun VideoDetailScreenStateHolder(
         isScreenActive = isScreenActive,
         immersiveVideoPageStatusBar = immersiveVideoPageStatusBar,
         hideGlobalStatusBar = hideGlobalStatusBar,
+        hideCarDock = carMode && isVisible && !carPane.open &&
+            com.android.purebilibili.core.car.LocalCarDisplay.current?.hideFullscreenDock == true,
         reapplyGeneration = systemBarsReapplyGeneration,
     )
     val darkStatusBarIcons = systemBarsState.darkStatusBarIcons
@@ -4444,6 +4448,7 @@ private fun rememberVideoDetailSystemBarsCoordinator(
     isScreenActive: Boolean,
     immersiveVideoPageStatusBar: Boolean,
     hideGlobalStatusBar: Boolean,
+    hideCarDock: Boolean,
     reapplyGeneration: Int,
 ): VideoDetailSystemBarsState {
     val backgroundColor = AppSurfaceTokens.background()
@@ -4462,6 +4467,7 @@ private fun rememberVideoDetailSystemBarsCoordinator(
         isPipMode,
         isScreenActive,
         hideGlobalStatusBar,
+        hideCarDock,
     ) {
         resolveVideoDetailSystemBarsVisibilityPolicy(
             isFullscreenMode = isFullscreenMode,
@@ -4470,6 +4476,7 @@ private fun rememberVideoDetailSystemBarsCoordinator(
             isScreenActive = isScreenActive,
             isPortraitFullscreen = isPortraitFullscreen,
             hideGlobalStatusBar = hideGlobalStatusBar,
+            hideCarDock = hideCarDock,
         )
     }
     val useTabletPlayerStatusBarBackdrop = immersiveVideoPageStatusBar && useTabletLayout &&

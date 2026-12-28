@@ -30,11 +30,6 @@ import com.android.purebilibili.feature.video.viewmodel.SubReplyUiState
 import com.android.purebilibili.feature.video.viewmodel.VideoEngagementUiState
 import com.android.purebilibili.feature.video.viewmodel.VideoPlaybackUiState
 
-internal class CarPlaybackPane {
-    var open by mutableStateOf(true)
-    fun toggle() { open = !open }
-}
-
 internal val LocalCarAspect = compositionLocalOf<VideoAspectRatio?> { null }
 internal val LocalCarPlaybackPane = compositionLocalOf<CarPlaybackPane?> { null }
 private val accent = Color(0xFFFF759F)
@@ -111,7 +106,11 @@ internal fun CarPlaybackScreen(
         val width = with(density) { layout.width.toDp() }
         val height = with(density) { layout.height.toDp() }
         Row(
-            Modifier.align(if (display.right) Alignment.CenterEnd else Alignment.CenterStart),
+            Modifier.align(when {
+                !pane.open && display.centerFullscreen -> Alignment.Center
+                display.right -> Alignment.CenterEnd
+                else -> Alignment.CenterStart
+            }),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(width, height).clipToBounds()) {

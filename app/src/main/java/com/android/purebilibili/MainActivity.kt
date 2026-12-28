@@ -592,8 +592,8 @@ internal fun resolveSplashIconResIdForComponentClassName(className: String?): In
     return when (className?.substringAfterLast('.')) {
         "MainActivityAliasBlueSnowMaid",
         "MainActivityAliasBlueSnowMaidV2",
-        "MainActivityAliasBlueSnowMaidNoIcon" -> R.mipmap.ic_bilicar
-        "MainActivitySplashBlueSnowMaid" -> R.drawable.splash_icon_blue_snow_maid
+        "MainActivityAliasBlueSnowMaidNoIcon",
+        "MainActivitySplashBlueSnowMaid" -> R.drawable.bilicar_splash
         "MainActivityAliasBlueSnowMaidAnnouncement",
         "MainActivityAliasBlueSnowMaidAnnouncementNoIcon" -> R.mipmap.ic_launcher_blue_snow_maid_announcement
         "MainActivitySplashBlueSnowMaidAnnouncement" -> R.drawable.splash_icon_blue_snow_maid_announcement
